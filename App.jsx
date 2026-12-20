@@ -393,15 +393,15 @@ function GlobalStyles() {
       @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
       :root {
-        --primary: #171717;
-        --secondary: #737373;
-        --background: #F8F8F7;
+        --primary: #1D1D1F;
+        --secondary: #6E6E73;
+        --background: #F5F5F7;
         --surface: #FFFFFF;
-        --border: #EEEEEE;
-        --accent: #D9FF43;
-        --success: #16A34A;
-        --danger: #EF4444;
-        --muted: #A3A3A3;
+        --border: #D2D2D7;
+        --accent: #0071E3;
+        --success: #34C759;
+        --danger: #FF3B30;
+        --muted: #86868B;
       }
 
       html, body, #root {
@@ -412,8 +412,8 @@ function GlobalStyles() {
         overflow: hidden;
         touch-action: pan-x pan-y;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
-        background-color: #ECECE9;
-        color: #171717;
+        background-color: #E8E8ED;
+        color: #1D1D1F;
         -webkit-tap-highlight-color: transparent;
       }
 
@@ -470,8 +470,8 @@ function TrxLogo({ onClick }) {
           className="h-7 w-auto object-contain"
         />
       ) : (
-        <span className="inline-flex items-center gap-1.5 font-extrabold tracking-[-0.04em] text-[19px] text-[#171717]">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#D9FF43] border border-[#171717]" />
+        <span className="inline-flex items-center gap-1.5 font-extrabold tracking-[-0.04em] text-[19px] text-[#1D1D1F]">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#0071E3]" />
           TRX
         </span>
       )}
@@ -482,10 +482,10 @@ function TrxLogo({ onClick }) {
 function Badge({ children, variant = 'default' }) {
   const styles =
     variant === 'accent'
-      ? 'bg-[#D9FF43] text-[#171717]'
+      ? 'bg-[#0071E3] text-white'
       : variant === 'danger'
-        ? 'bg-[#FEE2E2] text-[#EF4444]'
-        : 'bg-[#F3F3F1] text-[#171717]';
+        ? 'bg-[#FF3B30]/12 text-[#FF3B30]'
+        : 'bg-[#F5F5F7] text-[#1D1D1F]';
 
   return (
     <span
@@ -502,7 +502,7 @@ function PrimaryButton({ children, onClick, disabled, className = '', type = 'bu
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`w-full min-h-[52px] rounded-[16px] bg-[#171717] text-white font-semibold text-[15px] flex items-center justify-center gap-2 active:scale-[0.985] transition-all disabled:opacity-45 disabled:active:scale-100 ${className}`}
+      className={`w-full min-h-[52px] rounded-[16px] bg-[#0071E3] text-white font-semibold text-[15px] flex items-center justify-center gap-2 active:bg-[#0077ED] active:scale-[0.985] transition-all disabled:opacity-45 disabled:active:scale-100 ${className}`}
     >
       {children}
     </button>
@@ -514,7 +514,7 @@ function SecondaryButton({ children, onClick, className = '', type = 'button' })
     <button
       type={type}
       onClick={onClick}
-      className={`w-full min-h-[48px] rounded-[16px] bg-white text-[#171717] border border-[#EEEEEE] font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.985] transition-all ${className}`}
+      className={`w-full min-h-[48px] rounded-[16px] bg-white text-[#1D1D1F] border border-[#D2D2D7]/80 font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.985] transition-all ${className}`}
     >
       {children}
     </button>
@@ -524,13 +524,13 @@ function SecondaryButton({ children, onClick, className = '', type = 'button' })
 function SectionHeader({ title, actionLabel, onAction, rightSlot }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#171717]">{title}</h2>
+      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#1D1D1F]">{title}</h2>
       {rightSlot ||
         (actionLabel && (
           <button
             type="button"
             onClick={onAction}
-            className="text-[13px] font-semibold text-[#737373] hover:text-[#171717] transition-colors"
+            className="text-[13px] font-semibold text-[#0071E3] hover:opacity-80 transition-opacity"
           >
             {actionLabel}
           </button>
@@ -542,20 +542,20 @@ function SectionHeader({ title, actionLabel, onAction, rightSlot }) {
 function SearchBar({ value, onChange, placeholder = 'Search TRX catalog...' }) {
   return (
     <div className="relative flex items-center">
-      <Search className="w-4 h-4 text-[#737373] absolute left-3.5 pointer-events-none" />
+      <Search className="w-4 h-4 text-[#6E6E73] absolute left-3.5 pointer-events-none" />
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full h-11 pl-10 pr-9 rounded-[14px] bg-white border border-[#EEEEEE] text-[14px] text-[#171717] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#171717] transition-colors"
+        className="w-full h-11 pl-10 pr-9 rounded-[14px] bg-white border border-[#D2D2D7]/80 text-[14px] text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 w-7 h-7 flex items-center justify-center text-[#737373]"
+          className="absolute right-2.5 w-7 h-7 flex items-center justify-center text-[#6E6E73]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -566,13 +566,13 @@ function SearchBar({ value, onChange, placeholder = 'Search TRX catalog...' }) {
 
 function QuantitySelector({ value, onChange, min = 1, max = 99 }) {
   return (
-    <div className="inline-flex items-center rounded-[12px] border border-[#EEEEEE] bg-white h-9">
+    <div className="inline-flex items-center rounded-[12px] border border-[#D2D2D7]/80 bg-white h-9">
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label="Decrease quantity"
-        className="w-8 h-full flex items-center justify-center text-[#171717] disabled:opacity-35 active:scale-90"
+        className="w-8 h-full flex items-center justify-center text-[#1D1D1F] disabled:opacity-35 active:scale-90"
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
@@ -582,7 +582,7 @@ function QuantitySelector({ value, onChange, min = 1, max = 99 }) {
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label="Increase quantity"
-        className="w-8 h-full flex items-center justify-center text-[#171717] disabled:opacity-35 active:scale-90"
+        className="w-8 h-full flex items-center justify-center text-[#1D1D1F] disabled:opacity-35 active:scale-90"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -607,7 +607,7 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') onOpen(product.id);
         }}
-        className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden bg-[#EFEFED] border border-[#EEEEEE] cursor-pointer"
+        className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden bg-[#F5F5F7] border border-[#D2D2D7]/60 cursor-pointer"
       >
         <img
           src={product.images[0]}
@@ -630,7 +630,7 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
         >
           <Heart
             className={`w-4 h-4 ${
-              isWishlisted ? 'fill-[#EF4444] text-[#EF4444]' : 'text-[#171717]'
+              isWishlisted ? 'fill-[#FF3B30] text-[#FF3B30]' : 'text-[#1D1D1F]'
             }`}
           />
         </button>
@@ -646,13 +646,13 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
         }}
         className="mt-2 cursor-pointer min-w-0"
       >
-        <h3 className="text-[13.5px] font-medium text-[#171717] truncate">{product.name}</h3>
+        <h3 className="text-[13.5px] font-medium text-[#1D1D1F] truncate">{product.name}</h3>
         <div className="flex items-baseline gap-1.5 mt-0.5">
-          <span className="text-[13.5px] font-bold text-[#171717] tabular-nums">
+          <span className="text-[13.5px] font-bold text-[#1D1D1F] tabular-nums">
             {formatPrice(product.price)}
           </span>
           {product.originalPrice > product.price && (
-            <span className="text-[11px] text-[#A3A3A3] line-through tabular-nums">
+            <span className="text-[11px] text-[#86868B] line-through tabular-nums">
               {formatPrice(product.originalPrice)}
             </span>
           )}
@@ -660,25 +660,25 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
 
         {showStockBar && (
           <div className="mt-1.5">
-            <div className="h-1.5 w-full rounded-full bg-[#EEEEEE] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#E8E8ED] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#171717]"
+                className="h-full rounded-full bg-[#0071E3]"
                 style={{ width: `${product.stockClaimed || 65}%` }}
               />
             </div>
-            <p className="text-[10px] font-semibold text-[#737373] mt-0.5">
+            <p className="text-[10px] font-semibold text-[#6E6E73] mt-0.5">
               {product.stockClaimed || 65}% claimed
             </p>
           </div>
         )}
 
-        <div className="flex items-center gap-3 mt-1 text-[11px] text-[#737373] tabular-nums">
+        <div className="flex items-center gap-3 mt-1 text-[11px] text-[#6E6E73] tabular-nums">
           <span className="inline-flex items-center gap-1">
-            <Heart className="w-3 h-3 text-[#737373]" />
+            <Heart className="w-3 h-3 text-[#6E6E73]" />
             {product.likes}
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star className="w-3 h-3 fill-[#171717] text-[#171717]" />
+            <Star className="w-3 h-3 fill-[#1D1D1F] text-[#1D1D1F]" />
             {product.rating} ({product.reviewCount})
           </span>
         </div>
@@ -692,29 +692,29 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
 // ============================================================================
 function MainHeader({ unreadCount, cartCount, onLogoClick, onOpenNotifications, onOpenCart }) {
   return (
-    <header className="shrink-0 h-[62px] px-4 bg-[#F8F8F7]/95 backdrop-blur-md border-b border-[#EEEEEE] flex items-center justify-between z-20">
+    <header className="shrink-0 h-[62px] px-4 bg-[#F5F5F7]/90 backdrop-blur-md border-b border-[#D2D2D7]/70 flex items-center justify-between z-20">
       <TrxLogo onClick={onLogoClick} />
       <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={onOpenNotifications}
           aria-label="Notifications"
-          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#1D1D1F] active:bg-black/5 transition-colors"
         >
           <Bell className="w-[21px] h-[21px]" />
           {unreadCount > 0 && (
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[#F8F8F7]" />
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#FF3B30] ring-2 ring-[#F5F5F7]" />
           )}
         </button>
         <button
           type="button"
           onClick={onOpenCart}
           aria-label="Cart"
-          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#1D1D1F] active:bg-black/5 transition-colors"
         >
           <ShoppingBag className="w-[21px] h-[21px]" />
           {cartCount > 0 && (
-            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D9FF43] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0071E3] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
               {cartCount}
             </span>
           )}
@@ -726,13 +726,13 @@ function MainHeader({ unreadCount, cartCount, onLogoClick, onOpenNotifications, 
 
 function StandaloneHeader({ cartCount, onBack, onLogoClick, onOpenCart }) {
   return (
-    <header className="shrink-0 h-[62px] px-3 bg-white/95 backdrop-blur-md border-b border-[#EEEEEE] grid grid-cols-3 items-center z-20">
+    <header className="shrink-0 h-[62px] px-3 bg-white/90 backdrop-blur-md border-b border-[#D2D2D7]/70 grid grid-cols-3 items-center z-20">
       <div className="flex justify-start">
         <button
           type="button"
           onClick={onBack}
           aria-label="Go back"
-          className="w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+          className="w-11 h-11 rounded-full flex items-center justify-center text-[#0071E3] active:bg-black/5 transition-colors"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -745,11 +745,11 @@ function StandaloneHeader({ cartCount, onBack, onLogoClick, onOpenCart }) {
           type="button"
           onClick={onOpenCart}
           aria-label="Cart"
-          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#1D1D1F] active:bg-black/5 transition-colors"
         >
           <ShoppingBag className="w-[21px] h-[21px]" />
           {cartCount > 0 && (
-            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D9FF43] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0071E3] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
               {cartCount}
             </span>
           )}
@@ -769,7 +769,7 @@ function BottomNavigation({ currentRoute, onNavigate }) {
   return (
     <nav
       aria-label="Bottom Navigation"
-      className="shrink-0 bg-white/95 backdrop-blur-md border-t border-[#EEEEEE] px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] grid grid-cols-3 z-20"
+      className="shrink-0 bg-white/90 backdrop-blur-md border-t border-[#D2D2D7]/70 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] grid grid-cols-3 z-20"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -780,12 +780,12 @@ function BottomNavigation({ currentRoute, onNavigate }) {
             type="button"
             onClick={() => onNavigate(item.id)}
             className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-[14px] transition-colors ${
-              active ? 'text-[#171717]' : 'text-[#A3A3A3]'
+              active ? 'text-[#0071E3]' : 'text-[#86868B]'
             }`}
           >
             <div
               className={`px-3 py-0.5 rounded-full transition-colors ${
-                active ? 'bg-[#D9FF43]/45' : ''
+                active ? 'bg-[#0071E3]/12' : ''
               }`}
             >
               <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
@@ -800,7 +800,7 @@ function BottomNavigation({ currentRoute, onNavigate }) {
 
 function BottomAction({ children }) {
   return (
-    <div className="shrink-0 bg-white border-t border-[#EEEEEE] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),14px)] z-20">
+    <div className="shrink-0 bg-white/95 backdrop-blur-md border-t border-[#D2D2D7]/70 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),14px)] z-20">
       {children}
     </div>
   );
@@ -862,6 +862,10 @@ export default function App() {
   // UI enhancement states
   const [heroIdx, setHeroIdx] = useState(0);
   const [profileModal, setProfileModal] = useState(null); // 'wishlist' | 'edit' | 'addresses' | null
+  const [variantSheetProduct, setVariantSheetProduct] = useState(null);
+  const [sheetColor, setSheetColor] = useState('');
+  const [sheetSize, setSheetSize] = useState('');
+  const [sheetQty, setSheetQty] = useState(1);
   const [editForm, setEditForm] = useState(profile);
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -926,6 +930,13 @@ export default function App() {
     setToast({ message, type });
     window.clearTimeout(window.__trxToastTimer);
     window.__trxToastTimer = window.setTimeout(() => setToast(null), 2400);
+  };
+
+  const openVariantSheet = (product) => {
+    setVariantSheetProduct(product);
+    setSheetColor(selectedColor || product.colors[0]?.name || '');
+    setSheetSize(selectedSize || product.sizes[0] || '');
+    setSheetQty(detailQty || 1);
   };
 
   const navigate = (route, params = {}) => {
@@ -1189,14 +1200,14 @@ export default function App() {
         )}
 
         {/* Hero Banner Slider */}
-        <div className="relative h-[204px] rounded-[22px] overflow-hidden bg-[#171717] border border-[#EEEEEE]">
+        <div className="relative h-[204px] rounded-[22px] overflow-hidden bg-[#1D1D1F] border border-[#D2D2D7]/60">
           <img
             src={activeHero.image}
             alt={activeHero.title}
             className="w-full h-full object-cover opacity-70 transition-all duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-5 flex flex-col justify-end text-white">
-            <span className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[#D9FF43] text-[#171717] text-[10px] font-extrabold tracking-wide mb-2">
+            <span className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[#0071E3] text-white text-[10px] font-extrabold tracking-wide mb-2">
               {activeHero.tag}
             </span>
             <h2 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
@@ -1210,7 +1221,7 @@ export default function App() {
                   setSelectedCategory(activeHero.category);
                   navigate('shop');
                 }}
-                className="px-4 py-2 rounded-full bg-white text-[#171717] text-[12px] font-bold active:scale-95 transition-transform"
+                className="px-4 py-2 rounded-full bg-white text-[#1D1D1F] text-[12px] font-bold active:scale-95 transition-transform"
               >
                 {activeHero.cta}
               </button>
@@ -1222,7 +1233,7 @@ export default function App() {
                     aria-label={`Slide ${idx + 1}`}
                     onClick={() => setHeroIdx(idx)}
                     className={`h-1.5 rounded-full transition-all ${
-                      idx === heroIdx ? 'w-5 bg-[#D9FF43]' : 'w-1.5 bg-white/50'
+                      idx === heroIdx ? 'w-5 bg-[#0071E3]' : 'w-1.5 bg-white/50'
                     }`}
                   />
                 ))}
@@ -1250,7 +1261,7 @@ export default function App() {
                   setSelectedCategory(cat);
                   navigate('shop');
                 }}
-                className="shrink-0 px-4 py-2.5 rounded-[14px] bg-white border border-[#EEEEEE] text-[12.5px] font-semibold text-[#171717] hover:border-[#171717] active:scale-95 transition-all"
+                className="shrink-0 px-4 py-2.5 rounded-[14px] bg-white border border-[#D2D2D7]/70 text-[12.5px] font-semibold text-[#1D1D1F] hover:border-[#0071E3] active:scale-95 transition-all"
               >
                 {cat}
               </button>
@@ -1259,21 +1270,21 @@ export default function App() {
         </div>
 
         {/* Flash Sale Section */}
-        <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-3.5 space-y-3">
+        <div className="bg-white rounded-[22px] border border-[#D2D2D7]/70 p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-[10px] bg-[#171717] text-[#D9FF43] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-[10px] bg-[#0071E3] text-white flex items-center justify-center">
                 <Flame className="w-4 h-4" />
               </span>
               <div>
                 <h2 className="text-[15.5px] font-extrabold tracking-[-0.02em] leading-none">
                   Flash Sale
                 </h2>
-                <p className="text-[11px] text-[#737373] mt-0.5">Limited stock · TRX deals</p>
+                <p className="text-[11px] text-[#6E6E73] mt-0.5">Limited stock · TRX deals</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 bg-[#171717] text-[#D9FF43] px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
-              <Clock className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 bg-[#1D1D1F] text-white px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-[#0071E3]" />
               {formatCountdown(flashSeconds)}
             </div>
           </div>
@@ -1316,9 +1327,9 @@ export default function App() {
         </div>
 
         {/* Promotional Banner */}
-        <div className="rounded-[20px] bg-[#171717] text-white p-4 flex items-center justify-between gap-3">
+        <div className="rounded-[20px] bg-[#1D1D1F] text-white p-4 flex items-center justify-between gap-3">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#D9FF43] uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#2997FF] uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" /> Member Voucher
             </span>
             <p className="text-[15px] font-bold">Extra 15% off with TRX15</p>
@@ -1327,7 +1338,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate('cart')}
-            className="shrink-0 px-3.5 py-2.5 rounded-[14px] bg-[#D9FF43] text-[#171717] text-[12px] font-extrabold active:scale-95 transition-transform"
+            className="shrink-0 px-3.5 py-2.5 rounded-[14px] bg-[#0071E3] text-white text-[12px] font-extrabold active:scale-95 transition-transform"
           >
             Claim
           </button>
@@ -1398,8 +1409,8 @@ export default function App() {
               onClick={() => setSelectedCategory(cat)}
               className={`shrink-0 px-3.5 py-2 rounded-full text-[12.5px] font-semibold transition-colors ${
                 active
-                  ? 'bg-[#171717] text-[#D9FF43]'
-                  : 'bg-white text-[#171717] border border-[#EEEEEE]'
+                  ? 'bg-[#0071E3] text-white'
+                  : 'bg-white text-[#1D1D1F] border border-[#D2D2D7]/70'
               }`}
             >
               {cat}
@@ -1729,8 +1740,8 @@ export default function App() {
                     onClick={() => setSelectedSize(s)}
                     className={`min-w-[54px] h-10 px-3 rounded-[12px] border text-[12.5px] font-bold ${
                       active
-                        ? 'bg-[#171717] text-[#D9FF43] border-[#171717]'
-                        : 'bg-white text-[#171717] border-[#EEEEEE]'
+                        ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                        : 'bg-white text-[#1D1D1F] border-[#D2D2D7]/70'
                     }`}
                   >
                     {s}
@@ -2219,14 +2230,7 @@ export default function App() {
               </p>
             </div>
             <PrimaryButton
-              onClick={() =>
-                addToCart(
-                  activeProduct,
-                  selectedColor || activeProduct.colors[0]?.name,
-                  selectedSize || activeProduct.sizes[0],
-                  detailQty
-                )
-              }
+              onClick={() => openVariantSheet(activeProduct)}
             >
               Add to Cart
             </PrimaryButton>
@@ -2280,8 +2284,8 @@ export default function App() {
   return (
     <>
       <GlobalStyles />
-      <div className="h-[100dvh] w-full flex justify-center overflow-hidden bg-[#ECECE9]">
-        <div className="AppLayout flex flex-col w-full max-w-[500px] h-full min-h-0 relative mx-auto overflow-hidden bg-[#F8F8F7] shadow-[0_24px_80px_rgba(0,0,0,0.08)]">
+      <div className="h-[100dvh] w-full flex justify-center overflow-hidden bg-[#E8E8ED]">
+        <div className="AppLayout flex flex-col w-full max-w-[500px] h-full min-h-0 relative mx-auto overflow-hidden bg-[#F5F5F7] shadow-[0_24px_80px_rgba(0,0,0,0.08)]">
           {/* Header */}
           {isStandalone ? (
             <StandaloneHeader
@@ -2325,13 +2329,124 @@ export default function App() {
 
           {/* Toast Notification */}
           {toast && (
-            <div className="animate-pop absolute bottom-24 left-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap bg-[#171717] text-white">
+            <div className="animate-pop absolute bottom-24 left-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap bg-[#1D1D1F] text-white">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  toast.type === 'danger' ? 'bg-[#EF4444]' : 'bg-[#D9FF43]'
+                  toast.type === 'danger' ? 'bg-[#FF3B30]' : 'bg-[#2997FF]'
                 }`}
               />
               {toast.message}
+            </div>
+          )}
+
+          {/* Add to Cart Variant BottomSheet */}
+          {variantSheetProduct && (
+            <div
+              onClick={() => setVariantSheetProduct(null)}
+              className="absolute inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-end"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full bg-white rounded-t-[24px] p-5 space-y-4 max-h-[80%] overflow-y-auto animate-page"
+              >
+                <div className="w-10 h-1 rounded-full bg-[#D2D2D7] mx-auto -mt-1 mb-1" />
+
+                <div className="flex items-center gap-3">
+                  <img
+                    src={variantSheetProduct.images[0]}
+                    alt={variantSheetProduct.name}
+                    className="w-16 h-16 rounded-[14px] object-cover bg-[#F5F5F7] shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[15px] font-bold truncate text-[#1D1D1F]">
+                      {variantSheetProduct.name}
+                    </p>
+                    <p className="text-[15px] font-extrabold text-[#0071E3] tabular-nums">
+                      {formatPrice(variantSheetProduct.price * sheetQty)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVariantSheetProduct(null)}
+                    aria-label="Close variant sheet"
+                    className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Color Selection */}
+                <div className="space-y-2">
+                  <p className="text-[12.5px] font-bold text-[#1D1D1F]">
+                    Color: <span className="font-medium text-[#6E6E73]">{sheetColor}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {variantSheetProduct.colors.map((c) => {
+                      const active = sheetColor === c.name;
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => setSheetColor(c.name)}
+                          className={`px-3 py-2 rounded-[12px] border flex items-center gap-2 text-[12.5px] font-semibold ${
+                            active
+                              ? 'border-[#0071E3] bg-[#0071E3]/8 text-[#0071E3]'
+                              : 'border-[#D2D2D7]/80 bg-white text-[#1D1D1F]'
+                          }`}
+                        >
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-black/15"
+                            style={{ backgroundColor: c.hex }}
+                          />
+                          {c.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Size Selection */}
+                <div className="space-y-2">
+                  <p className="text-[12.5px] font-bold text-[#1D1D1F]">Size</p>
+                  <div className="flex flex-wrap gap-2">
+                    {variantSheetProduct.sizes.map((s) => {
+                      const active = sheetSize === s;
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setSheetSize(s)}
+                          className={`min-w-[54px] h-10 px-3 rounded-[12px] border text-[12.5px] font-bold ${
+                            active
+                              ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                              : 'bg-white text-[#1D1D1F] border-[#D2D2D7]/80'
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quantity */}
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[13px] font-bold text-[#1D1D1F]">Quantity</span>
+                  <QuantitySelector value={sheetQty} onChange={setSheetQty} />
+                </div>
+
+                <PrimaryButton
+                  onClick={() => {
+                    setSelectedColor(sheetColor);
+                    setSelectedSize(sheetSize);
+                    setDetailQty(sheetQty);
+                    addToCart(variantSheetProduct, sheetColor, sheetSize, sheetQty);
+                    setVariantSheetProduct(null);
+                  }}
+                >
+                  Confirm & Add to Cart · {formatPrice(variantSheetProduct.price * sheetQty)}
+                </PrimaryButton>
+              </div>
             </div>
           )}
 
