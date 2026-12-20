@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Home as HomeIcon,
+  Home,
   ShoppingBag,
   User,
   Bell,
@@ -12,318 +12,308 @@ import {
   Minus,
   Trash2,
   Check,
-  CheckCircle2,
-  Truck,
-  ShieldCheck,
-  CreditCard,
+  Package,
   MapPin,
-  ChevronRight,
+  CreditCard,
   Settings,
   HelpCircle,
   LogOut,
-  Package,
   SlidersHorizontal,
+  X,
+  ShieldCheck,
+  Truck,
   Sparkles,
   Tag,
-  X,
   Clock,
-  RefreshCw,
+  CheckCircle2,
+  ArrowRight,
+  Flame,
 } from 'lucide-react';
 
 // ============================================================================
-// DESIGN SYSTEM TOKENS & GLOBAL STYLES
+// TRX ONLINE STORE — Single-File React Application (Plus Jakarta Sans, RM)
 // ============================================================================
-const GlobalStyles = () => (
-  <style>{`
-    :root {
-      --primary: #171717;
-      --secondary: #737373;
-      --background: #F8F8F7;
-      --surface: #FFFFFF;
-      --border: #EEEEEE;
-      --accent: #D9FF43;
-      --success: #16A34A;
-      --danger: #EF4444;
-      --muted: #A3A3A3;
-    }
 
-    html, body, #root {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background-color: #E5E5E4;
-      color: var(--primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      touch-action: pan-x pan-y;
-    }
+const LOGO_URL =
+  'https://axednjikcambzbkxyqpp.supabase.co/storage/v1/object/public/images/logo.png';
 
-    input, textarea, select {
-      font-size: 16px;
-    }
+const STORAGE_KEYS = {
+  CART: 'trx_store_cart_v1',
+  WISHLIST: 'trx_store_wishlist_v1',
+  ORDERS: 'trx_store_orders_v1',
+  NOTIFICATIONS: 'trx_store_notifications_v1',
+  PROFILE: 'trx_store_profile_v1',
+  ADDRESSES: 'trx_store_addresses_v1',
+};
 
-    .app-shell {
-      width: 100%;
-      max-width: 500px;
-      height: 100dvh;
-      margin: 0 auto;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--background);
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-    }
+const formatPrice = (amount) =>
+  `RM ${Number(amount || 0).toLocaleString('en-MY', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
-    .main-content {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
-    }
+const safeReadStorage = (key, fallback) => {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
 
-    .main-content::-webkit-scrollbar,
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .main-content, .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    .safe-top {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-page {
-      animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-  `}</style>
-);
+const safeWriteStorage = (key, value) => {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or incognito errors
+  }
+};
 
 // ============================================================================
-// REALISTIC MOCK PRODUCT DATA
+// MOCK CATALOG & INITIAL DATA
 // ============================================================================
-const CATEGORIES = ['All', 'Sneakers', 'Fashion', 'Electronics', 'Accessories', 'Lifestyle'];
-
 const PRODUCTS = [
   {
-    id: 'trx-01',
+    id: 'trx-snk-01',
     name: 'Minimal Everyday Sneakers',
-    brand: 'TRX Studio',
+    brand: 'TRX Footwear',
     category: 'Sneakers',
-    price: 129,
-    originalPrice: 165,
+    price: 389,
+    originalPrice: 480,
     rating: 4.9,
-    reviews: 214,
-    isFeatured: true,
+    reviewCount: 312,
+    likes: 1240,
+    isFlashSale: true,
+    stockClaimed: 78,
     isBestSeller: true,
-    isNew: false,
-    colors: ['#171717', '#F3F4F6', '#D4C5B9'],
-    sizes: ['39', '40', '41', '42', '43', '44'],
+    isNew: true,
+    description:
+      'Hand-finished Italian calfskin uppers paired with a dual-density EVA sole engineered for all-day urban ergonomics.',
     images: [
       'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=900&q=80',
     ],
-    description:
-      'Engineered with full-grain Italian leather, recycled cork footbed, and a sculpted ultralight sole for effortless all-day movement.',
-    specs: ['Full-grain calfskin upper', 'Memory foam insole', 'Hand-stitched cupsole', 'Weight: 290g'],
+    colors: [
+      { name: 'Chalk White', hex: '#F4F4F2' },
+      { name: 'Obsidian', hex: '#171717' },
+    ],
+    sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10'],
+    specs: ['Upper: Full-grain leather', 'Midsole: Dual-density EVA', 'Weight: 295g'],
   },
   {
-    id: 'trx-02',
-    name: 'Wireless Noise Cancelling Headphones',
-    brand: 'TRX Audio',
-    category: 'Electronics',
-    price: 249,
-    originalPrice: 299,
-    rating: 4.8,
-    reviews: 412,
-    isFeatured: true,
-    isBestSeller: true,
-    isNew: true,
-    colors: ['#171717', '#E5E7EB', '#4B5563'],
-    sizes: ['One Size'],
-    images: [
-      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80',
-    ],
-    description:
-      'Adaptive active noise cancellation paired with custom 40mm acoustic drivers and 42 hours of uninterrupted playback.',
-    specs: ['42h battery life', 'USB-C fast charge', 'Bluetooth 5.3 multipoint', 'Spatial Audio'],
-  },
-  {
-    id: 'trx-03',
+    id: 'trx-fsh-02',
     name: 'Premium Oversized T-Shirt',
-    brand: 'TRX Apparel',
+    brand: 'TRX Atelier',
     category: 'Fashion',
-    price: 45,
-    originalPrice: 60,
-    rating: 4.7,
-    reviews: 189,
-    isFeatured: false,
+    price: 129,
+    originalPrice: 169,
+    rating: 4.8,
+    reviewCount: 198,
+    likes: 860,
+    isFlashSale: true,
+    stockClaimed: 64,
     isBestSeller: true,
     isNew: true,
-    colors: ['#171717', '#FFFFFF', '#52525B'],
-    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      '320 GSM combed organic cotton jersey with a structured dropped shoulder and enzyme-washed matte finish.',
     images: [
       'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
       'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
     ],
-    description:
-      'Cut in a relaxed boxy silhouette from heavyweight 280gsm organic cotton jersey with a refined ribbed collar.',
-    specs: ['100% Organic Cotton (280gsm)', 'Pre-shrunk finish', 'Dropped shoulders', 'Made in Portugal'],
-  },
-  {
-    id: 'trx-04',
-    name: 'Smart Digital Watch Series X',
-    brand: 'TRX Tech',
-    category: 'Electronics',
-    price: 319,
-    originalPrice: 379,
-    rating: 4.9,
-    reviews: 328,
-    isFeatured: true,
-    isBestSeller: false,
-    isNew: true,
-    colors: ['#171717', '#A3A3A3'],
-    sizes: ['41mm', '45mm'],
-    images: [
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=900&q=80',
+    colors: [
+      { name: 'Stone', hex: '#D6D3CD' },
+      { name: 'Carbon', hex: '#171717' },
+      { name: 'Volt Trim', hex: '#D9FF43' },
     ],
-    description:
-      'An ultra-thin titanium chassis houses an always-on LTPO OLED display, precision health sensors, and multi-day battery life.',
-    specs: ['Sapphire crystal glass', '5ATM water resistance', 'GPS + Cellular', 'Titanium case'],
+    sizes: ['S', 'M', 'L', 'XL'],
+    specs: ['Fabric: 320 GSM Organic Cotton', 'Fit: Boxy Oversized', 'Care: Cold wash'],
   },
   {
-    id: 'trx-05',
-    name: 'Modern Leather Crossbody Bag',
-    brand: 'TRX Studio',
-    category: 'Accessories',
-    price: 158,
-    originalPrice: 195,
-    rating: 4.8,
-    reviews: 96,
-    isFeatured: false,
+    id: 'trx-elc-03',
+    name: 'Wireless Noise Cancelling Headphones',
+    brand: 'TRX Audio',
+    category: 'Electronics',
+    price: 899,
+    originalPrice: 1149,
+    rating: 4.9,
+    reviewCount: 540,
+    likes: 2190,
+    isFlashSale: true,
+    stockClaimed: 85,
     isBestSeller: true,
     isNew: false,
-    colors: ['#171717', '#78350F'],
+    description:
+      'Hybrid adaptive ANC, lossless USB-C audio, memory-foam ear cushions, and up to 42 hours of playback.',
+    images: [
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80',
+    ],
+    colors: [
+      { name: 'Matte Black', hex: '#171717' },
+      { name: 'Silver', hex: '#D4D4D8' },
+    ],
     sizes: ['One Size'],
+    specs: ['Battery: 42 hrs ANC', 'Codec: LDAC & AAC', 'Weight: 254g'],
+  },
+  {
+    id: 'trx-acc-04',
+    name: 'Modern Leather Crossbody Bag',
+    brand: 'TRX Carry',
+    category: 'Accessories',
+    price: 459,
+    originalPrice: 540,
+    rating: 4.7,
+    reviewCount: 142,
+    likes: 645,
+    isFlashSale: false,
+    stockClaimed: 40,
+    isBestSeller: false,
+    isNew: true,
+    description:
+      'Compact architectural sling crafted from water-repellent pebble leather with magnetic Fidlock hardware.',
     images: [
       'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80',
     ],
-    description:
-      'Minimalist daily carry crafted from vegetable-tanned leather with matte anodized hardware and concealed magnetic closure.',
-    specs: ['Vegetable-tanned leather', 'Adjustable strap', 'Interior zip pocket', '2.5L capacity'],
-  },
-  {
-    id: 'trx-06',
-    name: 'Essential Running Jacket',
-    brand: 'TRX Apparel',
-    category: 'Fashion',
-    price: 135,
-    originalPrice: 170,
-    rating: 4.6,
-    reviews: 84,
-    isFeatured: false,
-    isBestSeller: false,
-    isNew: true,
-    colors: ['#171717', '#D9FF43', '#64748B'],
-    sizes: ['S', 'M', 'L', 'XL'],
-    images: [
-      'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=80',
+    colors: [
+      { name: 'Espresso', hex: '#3B2F2F' },
+      { name: 'Noir', hex: '#171717' },
     ],
-    description:
-      'Featherweight wind- and water-resistant shell designed for urban runs and unpredictable weather.',
-    specs: ['Ripstop nylon shell', 'Packable chest pocket', 'Reflective piping', 'Breathable vents'],
+    sizes: ['One Size'],
+    specs: ['Capacity: 4.5L', 'Hardware: Magnetic alloy', 'Strap: Adjustable'],
   },
   {
-    id: 'trx-07',
-    name: 'Minimalist Polarized Sunglasses',
-    brand: 'TRX Eyewear',
-    category: 'Accessories',
-    price: 92,
-    originalPrice: 120,
-    rating: 4.7,
-    reviews: 141,
-    isFeatured: false,
+    id: 'trx-elc-05',
+    name: 'Smart Digital Watch',
+    brand: 'TRX Lab',
+    category: 'Electronics',
+    price: 699,
+    originalPrice: 829,
+    rating: 4.8,
+    reviewCount: 276,
+    likes: 1080,
+    isFlashSale: true,
+    stockClaimed: 59,
+    isBestSeller: true,
+    isNew: true,
+    description:
+      'Sapphire crystal display, titanium bezel, multi-band GPS, and 14-day battery endurance.',
+    images: [
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
+    ],
+    colors: [
+      { name: 'Titanium', hex: '#9CA3AF' },
+      { name: 'Graphite', hex: '#1F2937' },
+    ],
+    sizes: ['41mm', '45mm'],
+    specs: ['Water Resistance: 5 ATM', 'Display: Always-on AMOLED', 'Battery: 14 days'],
+  },
+  {
+    id: 'trx-fsh-06',
+    name: 'Essential Running Jacket',
+    brand: 'TRX Atelier',
+    category: 'Fashion',
+    price: 329,
+    originalPrice: 399,
+    rating: 4.6,
+    reviewCount: 94,
+    likes: 430,
+    isFlashSale: false,
+    stockClaimed: 35,
     isBestSeller: false,
     isNew: false,
-    colors: ['#171717', '#44403C'],
-    sizes: ['One Size'],
+    description:
+      'Featherweight windproof shell with laser-perforated back ventilation and packable chest pocket.',
+    images: [
+      'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80',
+    ],
+    colors: [
+      { name: 'Ash', hex: '#A3A3A3' },
+      { name: 'Black', hex: '#171717' },
+    ],
+    sizes: ['S', 'M', 'L', 'XL'],
+    specs: ['Finish: DWR Water-repellent', 'Weight: 145g', 'Packable: Yes'],
+  },
+  {
+    id: 'trx-acc-07',
+    name: 'Minimalist Sunglasses',
+    brand: 'TRX Optics',
+    category: 'Accessories',
+    price: 249,
+    originalPrice: 299,
+    rating: 4.7,
+    reviewCount: 118,
+    likes: 512,
+    isFlashSale: false,
+    stockClaimed: 28,
+    isBestSeller: false,
+    isNew: true,
+    description:
+      'Bio-acetate frames with Carl Zeiss polarized lenses offering 100% UVA/UVB protection.',
     images: [
       'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80',
     ],
-    description:
-      'Hand-finished Japanese acetate frames fitted with UV400 polarized CR-39 lenses for crisp clarity.',
-    specs: ['UV400 Polarized', 'Japanese acetate', '5-barrel steel hinges', 'Hard case included'],
+    colors: [
+      { name: 'Tortoise', hex: '#5C4033' },
+      { name: 'Pitch', hex: '#171717' },
+    ],
+    sizes: ['One Size'],
+    specs: ['Lens: Polarized UV400', 'Frame: Bio-acetate', 'Hinges: 5-barrel'],
   },
   {
-    id: 'trx-08',
+    id: 'trx-lif-08',
     name: 'Premium Everyday Backpack',
-    brand: 'TRX Lifestyle',
+    brand: 'TRX Carry',
     category: 'Lifestyle',
-    price: 179,
-    originalPrice: 215,
+    price: 499,
+    originalPrice: 599,
     rating: 4.9,
-    reviews: 276,
-    isFeatured: true,
-    isBestSeller: true,
+    reviewCount: 231,
+    likes: 970,
+    isFlashSale: false,
+    stockClaimed: 50,
+    isBestSeller: false,
     isNew: false,
-    colors: ['#171717', '#3F3F46'],
-    sizes: ['20L'],
+    description:
+      '22L weatherproof commuter pack with suspended 16-inch laptop vault and hidden passport pocket.',
     images: [
       'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
     ],
-    description:
-      'A sleek weatherproof commuter backpack with suspended 16-inch laptop protection and luggage pass-through.',
-    specs: ['Weatherproof Cordura', 'Fits 16" MacBook Pro', 'YKK AquaGuard zippers', '20L capacity'],
+    colors: [
+      { name: 'Slate', hex: '#4B5563' },
+      { name: 'Black', hex: '#171717' },
+    ],
+    sizes: ['22L'],
+    specs: ['Laptop: Up to 16"', 'Fabric: 840D Ballistic', 'Zippers: YKK AquaGuard'],
   },
 ];
 
+const CATEGORIES = ['All', 'Sneakers', 'Fashion', 'Electronics', 'Accessories', 'Lifestyle'];
+
 const INITIAL_NOTIFICATIONS = [
   {
-    id: 'n1',
+    id: 'n-1',
     type: 'order',
-    title: 'Order #TRX-8841 Shipped',
-    message: 'Your Minimal Everyday Sneakers are on the way. Expected delivery: Tomorrow.',
+    title: 'Order #TRX-8042 Shipped',
+    body: 'Your Minimal Everyday Sneakers departed the Kuala Lumpur hub.',
     time: '12m ago',
     read: false,
   },
   {
-    id: 'n2',
+    id: 'n-2',
     type: 'promo',
-    title: 'Member Exclusive: 15% Off',
-    message: 'Use code TRX15 at checkout on your next order above $100.',
+    title: 'Flash Sale: Up to 25% Off',
+    body: 'Use code TRX15 at checkout for an extra 15% off today.',
     time: '2h ago',
     read: false,
   },
   {
-    id: 'n3',
+    id: 'n-3',
     type: 'payment',
     title: 'Payment Confirmed',
-    message: 'Payment of $129.00 via Apple Pay has been successfully verified.',
-    time: '1d ago',
+    body: 'Apple Pay authorization of RM 389.00 succeeded.',
+    time: 'Yesterday',
     read: true,
   },
 ];
@@ -333,422 +323,527 @@ const INITIAL_ADDRESSES = [
     id: 'addr-1',
     label: 'Home',
     name: 'Alex Morgan',
-    phone: '+1 (415) 555-0194',
-    street: '412 Hayes Street, Apt 4B',
-    city: 'San Francisco, CA 94102',
+    phone: '+60 12-345 6789',
+    street: '18 Jalan Bukit Bintang, Suite 12A',
+    city: 'Kuala Lumpur, 55100',
     isDefault: true,
-  },
-  {
-    id: 'addr-2',
-    label: 'Studio',
-    name: 'Alex Morgan',
-    phone: '+1 (415) 555-0194',
-    street: '880 Harrison Street, Suite 200',
-    city: 'San Francisco, CA 94107',
-    isDefault: false,
   },
 ];
 
 const INITIAL_ORDER = {
-  id: 'TRX-8841',
-  date: 'December 18, 2026',
+  id: 'TRX-8042',
+  date: 'Dec 18, 2026',
   status: 'Shipped',
-  paymentMethod: 'Apple Pay',
-  deliveryMethod: 'Express Courier (1-2 days)',
+  paymentMethod: 'Apple Pay •••• 4242',
+  deliveryMethod: 'Express Courier (1–2 days)',
   address: INITIAL_ADDRESSES[0],
   items: [
     {
-      productId: 'trx-01',
+      productId: 'trx-snk-01',
       name: 'Minimal Everyday Sneakers',
       image: PRODUCTS[0].images[0],
-      price: 129,
-      quantity: 1,
-      color: '#171717',
-      size: '42',
+      color: 'Chalk White',
+      size: 'UK 9',
+      qty: 1,
+      price: 389,
     },
   ],
-  subtotal: 129,
+  subtotal: 389,
   shipping: 0,
   discount: 0,
-  total: 129,
+  total: 389,
 };
 
+const HERO_SLIDES = [
+  {
+    tag: 'NEW DROP · 2026',
+    title: 'Sculpted for daily motion.',
+    subtitle: 'Minimalist footwear & acoustic gear.',
+    cta: 'Shop Collection',
+    category: 'Sneakers',
+    image:
+      'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    tag: 'STUDIO AUDIO',
+    title: 'Silence, perfected.',
+    subtitle: '42h ANC headphones with spatial clarity.',
+    cta: 'Explore Audio',
+    category: 'Electronics',
+    image:
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    tag: 'ESSENTIALS',
+    title: 'Heavyweight comfort.',
+    subtitle: 'Organic cotton & weatherproof carry.',
+    cta: 'Browse Apparel',
+    category: 'Fashion',
+    image:
+      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=80',
+  },
+];
+
 // ============================================================================
-// UTILITY HELPERS
+// GLOBAL STYLES & ZOOM GUARD
 // ============================================================================
-const formatPrice = (val) => `RM ${Number(val || 0).toFixed(2).replace(/\.00$/, '')}`;
-const calcDiscount = (price, original) =>
-  original > price ? Math.round(((original - price) / original) * 100) : 0;
+function GlobalStyles() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+      :root {
+        --primary: #171717;
+        --secondary: #737373;
+        --background: #F8F8F7;
+        --surface: #FFFFFF;
+        --border: #EEEEEE;
+        --accent: #D9FF43;
+        --success: #16A34A;
+        --danger: #EF4444;
+        --muted: #A3A3A3;
+      }
+
+      html, body, #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        touch-action: pan-x pan-y;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+        background-color: #ECECE9;
+        color: #171717;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      input, textarea, select {
+        font-size: 16px;
+        font-family: inherit;
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-page {
+        animation: fadeSlideIn 0.22s ease-out;
+      }
+
+      @keyframes popIn {
+        from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
+      .animate-pop {
+        animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    `}</style>
+  );
+}
 
 // ============================================================================
 // REUSABLE UI COMPONENTS
 // ============================================================================
-const TrxLogo = ({ size = 'md' }) => (
-  <div className="inline-flex items-center gap-1.5 select-none">
-    <span
-      className={`font-black tracking-[-0.06em] leading-none text-[#171717] ${
-        size === 'lg' ? 'text-2xl' : 'text-[22px]'
-      }`}
+function TrxLogo({ onClick }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-2 min-h-[44px] px-1 active:opacity-75 transition-opacity"
+      aria-label="TRX Home"
     >
-      TRX
-    </span>
-    <span className="w-2 h-2 rounded-full bg-[#D9FF43] border border-[#171717]/15" />
-  </div>
-);
+      {!imgFailed ? (
+        <img
+          src={LOGO_URL}
+          alt="TRX"
+          onError={() => setImgFailed(true)}
+          className="h-7 w-auto object-contain"
+        />
+      ) : (
+        <span className="inline-flex items-center gap-1.5 font-extrabold tracking-[-0.04em] text-[19px] text-[#171717]">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#D9FF43] border border-[#171717]" />
+          TRX
+        </span>
+      )}
+    </button>
+  );
+}
 
-const PrimaryButton = ({ children, onClick, disabled, className = '', type = 'button' }) => (
-  <button
-    type={type}
-    disabled={disabled}
-    onClick={onClick}
-    className={`w-full min-h-[52px] px-5 rounded-[16px] bg-[#171717] text-white font-semibold text-[15px] tracking-tight flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none shadow-sm ${className}`}
-  >
-    {children}
-  </button>
-);
+function Badge({ children, variant = 'default' }) {
+  const styles =
+    variant === 'accent'
+      ? 'bg-[#D9FF43] text-[#171717]'
+      : variant === 'danger'
+        ? 'bg-[#FEE2E2] text-[#EF4444]'
+        : 'bg-[#F3F3F1] text-[#171717]';
 
-const SecondaryButton = ({ children, onClick, className = '', type = 'button' }) => (
-  <button
-    type={type}
-    onClick={onClick}
-    className={`w-full min-h-[48px] px-5 rounded-[16px] bg-white text-[#171717] border border-[#E5E5E5] font-semibold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${className}`}
-  >
-    {children}
-  </button>
-);
-
-const IconButton = ({ children, onClick, badge, dot, ariaLabel, className = '' }) => (
-  <button
-    type="button"
-    aria-label={ariaLabel}
-    onClick={onClick}
-    className={`relative w-10 h-10 rounded-full flex items-center justify-center text-[#171717] bg-[#F8F8F7] border border-[#EEEEEE] active:scale-90 transition-transform ${className}`}
-  >
-    {children}
-    {dot && (
-      <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white" />
-    )}
-    {badge > 0 && (
-      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D9FF43] text-[10px] font-bold flex items-center justify-center ring-2 ring-white animate-pop">
-        {badge > 9 ? '9+' : badge}
-      </span>
-    )}
-  </button>
-);
-
-const Badge = ({ children, variant = 'dark', className = '' }) => {
-  const styles = {
-    dark: 'bg-[#171717] text-white',
-    accent: 'bg-[#D9FF43] text-[#171717]',
-    light: 'bg-[#F3F3F1] text-[#171717]',
-    success: 'bg-[#DCFCE7] text-[#16A34A]',
-    danger: 'bg-[#FEE2E2] text-[#EF4444]',
-  };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-tight ${styles[variant]} ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-tight ${styles}`}
     >
       {children}
     </span>
   );
-};
+}
 
-const RatingStars = ({ rating, reviews, compact = false }) => (
-  <div className="inline-flex items-center gap-1">
-    <Star className="w-3.5 h-3.5 fill-[#171717] text-[#171717]" />
-    <span className="text-[12px] font-semibold text-[#171717]">{rating}</span>
-    {!compact && reviews !== undefined && (
-      <span className="text-[12px] text-[#737373]">({reviews})</span>
-    )}
-  </div>
-);
-
-const PriceTag = ({ price, originalPrice, size = 'md' }) => {
-  const sizeClass =
-    size === 'lg' ? 'text-[22px]' : size === 'sm' ? 'text-[14px]' : 'text-[16px]';
+function PrimaryButton({ children, onClick, disabled, className = '', type = 'button' }) {
   return (
-    <div className="inline-flex items-baseline gap-1.5">
-      <span className={`font-bold text-[#171717] tracking-tight ${sizeClass}`}>
-        {formatPrice(price)}
-      </span>
-      {originalPrice > price && (
-        <span className="text-[12px] text-[#A3A3A3] line-through">
-          {formatPrice(originalPrice)}
-        </span>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`w-full min-h-[52px] rounded-[16px] bg-[#171717] text-white font-semibold text-[15px] flex items-center justify-center gap-2 active:scale-[0.985] transition-all disabled:opacity-45 disabled:active:scale-100 ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SecondaryButton({ children, onClick, className = '', type = 'button' }) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      className={`w-full min-h-[48px] rounded-[16px] bg-white text-[#171717] border border-[#EEEEEE] font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.985] transition-all ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SectionHeader({ title, actionLabel, onAction, rightSlot }) {
+  return (
+    <div className="flex items-center justify-between mb-3">
+      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#171717]">{title}</h2>
+      {rightSlot ||
+        (actionLabel && (
+          <button
+            type="button"
+            onClick={onAction}
+            className="text-[13px] font-semibold text-[#737373] hover:text-[#171717] transition-colors"
+          >
+            {actionLabel}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+function SearchBar({ value, onChange, placeholder = 'Search TRX catalog...' }) {
+  return (
+    <div className="relative flex items-center">
+      <Search className="w-4 h-4 text-[#737373] absolute left-3.5 pointer-events-none" />
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full h-11 pl-10 pr-9 rounded-[14px] bg-white border border-[#EEEEEE] text-[14px] text-[#171717] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#171717] transition-colors"
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label="Clear search"
+          className="absolute right-2.5 w-7 h-7 flex items-center justify-center text-[#737373]"
+        >
+          <X className="w-4 h-4" />
+        </button>
       )}
     </div>
   );
-};
+}
 
-const SectionHeader = ({ title, actionLabel, onAction }) => (
-  <div className="flex items-center justify-between mb-3">
-    <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#171717]">{title}</h2>
-    {actionLabel && (
-      <button
-        type="button"
-        onClick={onAction}
-        className="text-[13px] font-medium text-[#737373] hover:text-[#171717] transition-colors flex items-center gap-0.5"
-      >
-        {actionLabel}
-        <ChevronRight className="w-4 h-4" />
-      </button>
-    )}
-  </div>
-);
-
-const SearchBar = ({ value, onChange, onFocus, placeholder = 'Search sneakers, audio, apparel...' }) => (
-  <div className="relative flex items-center w-full">
-    <Search className="w-4 h-4 text-[#A3A3A3] absolute left-4 pointer-events-none" />
-    <input
-      type="text"
-      value={value}
-      onFocus={onFocus}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className="w-full h-[46px] pl-11 pr-9 rounded-[16px] bg-white border border-[#EEEEEE] text-[14px] text-[#171717] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#171717]/30 transition-colors shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
-    />
-    {value && (
-      <button
-        type="button"
-        onClick={() => onChange('')}
-        className="absolute right-3 w-6 h-6 rounded-full bg-[#F3F3F1] flex items-center justify-center text-[#737373]"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
-    )}
-  </div>
-);
-
-const QuantitySelector = ({ value, onChange, min = 1, max = 10, compact = false }) => (
-  <div
-    className={`inline-flex items-center bg-[#F8F8F7] border border-[#EEEEEE] rounded-full ${
-      compact ? 'h-8 px-1 gap-2' : 'h-10 px-1.5 gap-3'
-    }`}
-  >
-    <button
-      type="button"
-      onClick={() => onChange(Math.max(min, value - 1))}
-      className={`${
-        compact ? 'w-6 h-6' : 'w-7 h-7'
-      } rounded-full bg-white flex items-center justify-center text-[#171717] shadow-sm active:scale-90 transition-transform`}
-    >
-      <Minus className="w-3.5 h-3.5" />
-    </button>
-    <span className="text-[13px] font-semibold min-w-[16px] text-center">{value}</span>
-    <button
-      type="button"
-      onClick={() => onChange(Math.min(max, value + 1))}
-      className={`${
-        compact ? 'w-6 h-6' : 'w-7 h-7'
-      } rounded-full bg-white flex items-center justify-center text-[#171717] shadow-sm active:scale-90 transition-transform`}
-    >
-      <Plus className="w-3.5 h-3.5" />
-    </button>
-  </div>
-);
-
-const ProductCard = ({ product, isWishlisted, onToggleWishlist, onOpen, onQuickAdd }) => {
-  const discount = calcDiscount(product.price, product.originalPrice);
+function QuantitySelector({ value, onChange, min = 1, max = 99 }) {
   return (
-    <div className="group bg-transparent overflow-hidden flex flex-col">
+    <div className="inline-flex items-center rounded-[12px] border border-[#EEEEEE] bg-white h-9">
+      <button
+        type="button"
+        onClick={() => onChange(Math.max(min, value - 1))}
+        disabled={value <= min}
+        aria-label="Decrease quantity"
+        className="w-8 h-full flex items-center justify-center text-[#171717] disabled:opacity-35 active:scale-90"
+      >
+        <Minus className="w-3.5 h-3.5" />
+      </button>
+      <span className="min-w-[28px] text-center text-[13px] font-bold tabular-nums">{value}</span>
+      <button
+        type="button"
+        onClick={() => onChange(Math.min(max, value + 1))}
+        disabled={value >= max}
+        aria-label="Increase quantity"
+        className="w-8 h-full flex items-center justify-center text-[#171717] disabled:opacity-35 active:scale-90"
+      >
+        <Plus className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+}
+
+// ProductCard: Footer has no padding & no background, no Add to Cart button,
+// no category, single-line truncated title, likes & reviews icons at bottom.
+function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStockBar = false }) {
+  const discountPct =
+    product.originalPrice > product.price
+      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+      : 0;
+
+  return (
+    <div className="flex flex-col min-w-0 group">
       <div
         onClick={() => onOpen(product.id)}
-        className="relative aspect-[4/4.2] bg-[#F4F4F2] rounded-[18px] overflow-hidden cursor-pointer border border-[#EEEEEE]"
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') onOpen(product.id);
+        }}
+        className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden bg-[#EFEFED] border border-[#EEEEEE] cursor-pointer"
       >
         <img
           src={product.images[0]}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
         />
-        {discount > 0 && (
-          <Badge variant="accent" className="absolute top-2.5 left-2.5 shadow-sm">
-            -{discount}%
-          </Badge>
+        {discountPct > 0 && (
+          <div className="absolute top-2.5 left-2.5">
+            <Badge variant="accent">-{discountPct}%</Badge>
+          </div>
         )}
         <button
           type="button"
-          aria-label="Toggle wishlist"
           onClick={(e) => {
             e.stopPropagation();
             onToggleWishlist(product.id);
           }}
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-transform"
+          aria-label="Toggle wishlist"
+          className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center active:scale-90 transition-transform"
         >
           <Heart
-            className={`w-4 h-4 transition-colors ${
+            className={`w-4 h-4 ${
               isWishlisted ? 'fill-[#EF4444] text-[#EF4444]' : 'text-[#171717]'
             }`}
           />
         </button>
       </div>
-      <div className="pt-2.5 flex flex-col flex-1 justify-between gap-1.5 bg-transparent">
-        <div onClick={() => onOpen(product.id)} className="cursor-pointer space-y-1">
-          <h3 className="text-[13.5px] font-medium text-[#171717] leading-snug truncate">
-            {product.name}
-          </h3>
-          <PriceTag price={product.price} originalPrice={product.originalPrice} size="sm" />
-        </div>
-        <div className="flex items-center gap-3 pt-0.5 text-[11.5px] text-[#737373]">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleWishlist(product.id);
-            }}
-            className="inline-flex items-center gap-1 active:scale-90 transition-transform"
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${
-                isWishlisted ? 'fill-[#EF4444] text-[#EF4444]' : 'text-[#737373]'
-              }`}
-            />
-            <span className="font-medium text-[#171717]">
-              {product.reviews + (isWishlisted ? 1 : 0)}
+
+      {/* Footer: zero padding, zero background */}
+      <div
+        onClick={() => onOpen(product.id)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') onOpen(product.id);
+        }}
+        className="mt-2 cursor-pointer min-w-0"
+      >
+        <h3 className="text-[13.5px] font-medium text-[#171717] truncate">{product.name}</h3>
+        <div className="flex items-baseline gap-1.5 mt-0.5">
+          <span className="text-[13.5px] font-bold text-[#171717] tabular-nums">
+            {formatPrice(product.price)}
+          </span>
+          {product.originalPrice > product.price && (
+            <span className="text-[11px] text-[#A3A3A3] line-through tabular-nums">
+              {formatPrice(product.originalPrice)}
             </span>
-          </button>
+          )}
+        </div>
+
+        {showStockBar && (
+          <div className="mt-1.5">
+            <div className="h-1.5 w-full rounded-full bg-[#EEEEEE] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#171717]"
+                style={{ width: `${product.stockClaimed || 65}%` }}
+              />
+            </div>
+            <p className="text-[10px] font-semibold text-[#737373] mt-0.5">
+              {product.stockClaimed || 65}% claimed
+            </p>
+          </div>
+        )}
+
+        <div className="flex items-center gap-3 mt-1 text-[11px] text-[#737373] tabular-nums">
           <span className="inline-flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-[#171717] text-[#171717]" />
-            <span className="font-medium text-[#171717]">{product.rating}</span>
-            <span>({product.reviews})</span>
+            <Heart className="w-3 h-3 text-[#737373]" />
+            {product.likes}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Star className="w-3 h-3 fill-[#171717] text-[#171717]" />
+            {product.rating} ({product.reviewCount})
           </span>
         </div>
       </div>
     </div>
   );
-};
+}
 
 // ============================================================================
-// SHELL COMPONENTS (HEADER, BOTTOM NAV, BOTTOM ACTION)
+// HEADERS, BOTTOM NAVIGATION & BOTTOM ACTION
 // ============================================================================
-const Header = ({
-  isStandalone,
-  onBack,
-  onGoHome,
-  onOpenNotifications,
-  onOpenCart,
-  unreadCount,
-  cartCount,
-}) => (
-  <header className="shrink-0 bg-white/95 backdrop-blur-md border-b border-[#EEEEEE] safe-top z-20">
-    <div className="h-[64px] px-4 flex items-center justify-between">
-      {isStandalone ? (
-        <>
-          <IconButton ariaLabel="Go back" onClick={onBack}>
-            <ChevronLeft className="w-5 h-5" />
-          </IconButton>
-          <button type="button" onClick={onGoHome} className="focus:outline-none">
-            <TrxLogo />
-          </button>
-          <IconButton ariaLabel="Open cart" onClick={onOpenCart} badge={cartCount}>
-            <ShoppingBag className="w-[18px] h-[18px]" />
-          </IconButton>
-        </>
-      ) : (
-        <>
-          <button type="button" onClick={onGoHome} className="focus:outline-none">
-            <TrxLogo />
-          </button>
-          <div className="flex items-center gap-2.5">
-            <IconButton
-              ariaLabel="Open notifications"
-              onClick={onOpenNotifications}
-              dot={unreadCount > 0}
-            >
-              <Bell className="w-[18px] h-[18px]" />
-            </IconButton>
-            <IconButton ariaLabel="Open cart" onClick={onOpenCart} badge={cartCount}>
-              <ShoppingBag className="w-[18px] h-[18px]" />
-            </IconButton>
-          </div>
-        </>
-      )}
-    </div>
-  </header>
-);
+function MainHeader({ unreadCount, cartCount, onLogoClick, onOpenNotifications, onOpenCart }) {
+  return (
+    <header className="shrink-0 h-[62px] px-4 bg-[#F8F8F7]/95 backdrop-blur-md border-b border-[#EEEEEE] flex items-center justify-between z-20">
+      <TrxLogo onClick={onLogoClick} />
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onOpenNotifications}
+          aria-label="Notifications"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+        >
+          <Bell className="w-[21px] h-[21px]" />
+          {unreadCount > 0 && (
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[#F8F8F7]" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={onOpenCart}
+          aria-label="Cart"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+        >
+          <ShoppingBag className="w-[21px] h-[21px]" />
+          {cartCount > 0 && (
+            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D9FF43] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}
 
-const BottomNavigation = ({ currentPage, onNavigate }) => {
+function StandaloneHeader({ cartCount, onBack, onLogoClick, onOpenCart }) {
+  return (
+    <header className="shrink-0 h-[62px] px-3 bg-white/95 backdrop-blur-md border-b border-[#EEEEEE] grid grid-cols-3 items-center z-20">
+      <div className="flex justify-start">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Go back"
+          className="w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+      </div>
+      <div className="flex justify-center">
+        <TrxLogo onClick={onLogoClick} />
+      </div>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onOpenCart}
+          aria-label="Cart"
+          className="relative w-11 h-11 rounded-full flex items-center justify-center text-[#171717] active:bg-black/5 transition-colors"
+        >
+          <ShoppingBag className="w-[21px] h-[21px]" />
+          {cartCount > 0 && (
+            <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D9FF43] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function BottomNavigation({ currentRoute, onNavigate }) {
   const items = [
-    { id: 'home', label: 'Home', icon: HomeIcon },
+    { id: 'home', label: 'Home', icon: Home },
     { id: 'shop', label: 'Shop', icon: ShoppingBag },
     { id: 'profile', label: 'Profile', icon: User },
   ];
+
   return (
-    <nav className="shrink-0 bg-white border-t border-[#EEEEEE] safe-bottom z-20">
-      <div className="h-[66px] grid grid-cols-3 items-center px-2">
-        {items.map(({ id, label, icon: Icon }) => {
-          const active = currentPage === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onNavigate(id)}
-              className="flex flex-col items-center justify-center gap-1 h-full active:scale-95 transition-transform"
+    <nav
+      aria-label="Bottom Navigation"
+      className="shrink-0 bg-white/95 backdrop-blur-md border-t border-[#EEEEEE] px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] grid grid-cols-3 z-20"
+    >
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = currentRoute === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(item.id)}
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-[14px] transition-colors ${
+              active ? 'text-[#171717]' : 'text-[#A3A3A3]'
+            }`}
+          >
+            <div
+              className={`px-3 py-0.5 rounded-full transition-colors ${
+                active ? 'bg-[#D9FF43]/45' : ''
+              }`}
             >
-              <div
-                className={`px-4 py-1 rounded-full transition-colors ${
-                  active ? 'bg-[#171717] text-[#D9FF43]' : 'text-[#A3A3A3]'
-                }`}
-              >
-                <Icon className="w-[19px] h-[19px]" strokeWidth={active ? 2.3 : 1.9} />
-              </div>
-              <span
-                className={`text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#171717] font-semibold' : 'text-[#A3A3A3]'
-                }`}
-              >
-                {label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
+            </div>
+            <span className={`text-[11px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
-};
+}
 
-const BottomAction = ({ children }) => (
-  <div className="shrink-0 bg-white border-t border-[#EEEEEE] px-4 pt-3 pb-3 safe-bottom z-20 shadow-[0_-8px_24px_rgba(0,0,0,0.04)]">
-    {children}
-  </div>
-);
+function BottomAction({ children }) {
+  return (
+    <div className="shrink-0 bg-white border-t border-[#EEEEEE] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),14px)] z-20">
+      {children}
+    </div>
+  );
+}
 
 // ============================================================================
 // MAIN APPLICATION
 // ============================================================================
 export default function App() {
-  // Navigation State
-  const [route, setRoute] = useState({ page: 'home', productId: null, orderId: null });
-  const [history, setHistory] = useState([]);
-  const scrollRef = useRef(null);
+  const mainRef = useRef(null);
 
-  // Persisted State
-  const [cart, setCart] = useState(() => {
-    try {
-      const saved = localStorage.getItem('trx_cart');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [wishlist, setWishlist] = useState(() => {
-    try {
-      const saved = localStorage.getItem('trx_wishlist');
-      return saved ? JSON.parse(saved) : ['trx-02', 'trx-04'];
-    } catch {
-      return ['trx-02', 'trx-04'];
-    }
-  });
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const [orders, setOrders] = useState([INITIAL_ORDER]);
-  const [addresses, setAddresses] = useState(INITIAL_ADDRESSES);
+  // Navigation stack
+  const [navStack, setNavStack] = useState([{ route: 'home', params: {} }]);
+  const currentNav = navStack[navStack.length - 1];
+  const currentRoute = currentNav.route;
+
+  // Persistent state
+  const [cart, setCart] = useState(() => safeReadStorage(STORAGE_KEYS.CART, []));
+  const [wishlist, setWishlist] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.WISHLIST, ['trx-snk-01', 'trx-elc-03'])
+  );
+  const [notifications, setNotifications] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS)
+  );
+  const [orders, setOrders] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.ORDERS, [INITIAL_ORDER])
+  );
+  const [addresses, setAddresses] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.ADDRESSES, INITIAL_ADDRESSES)
+  );
+  const [profile, setProfile] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.PROFILE, {
+      name: 'Alex Morgan',
+      email: 'alex.morgan@trxstore.com',
+    })
+  );
 
   // Shop Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
 
-  // Product Detail Local Selection
+  // Product Detail State
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
   const [detailQty, setDetailQty] = useState(1);
@@ -757,54 +852,59 @@ export default function App() {
   // Cart & Checkout State
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [selectedAddressId, setSelectedAddressId] = useState(INITIAL_ADDRESSES[0].id);
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    () => safeReadStorage(STORAGE_KEYS.ADDRESSES, INITIAL_ADDRESSES)[0]?.id || 'addr-1'
+  );
   const [deliveryMethod, setDeliveryMethod] = useState('express');
   const [paymentMethod, setPaymentMethod] = useState('apple-pay');
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
+  // UI enhancement states
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [profileModal, setProfileModal] = useState(null); // 'wishlist' | 'edit' | 'addresses' | null
+  const [editForm, setEditForm] = useState(profile);
+  const [showAddAddress, setShowAddAddress] = useState(false);
+  const [newAddress, setNewAddress] = useState({
+    label: 'Office',
+    name: profile.name,
+    phone: '+60 12-345 6789',
+    street: '',
+    city: '',
+  });
+  const [checkoutError, setCheckoutError] = useState('');
+  const [toast, setToast] = useState(null);
+
   // Flash Sale Countdown (seconds)
   const [flashSeconds, setFlashSeconds] = useState(2 * 3600 + 47 * 60 + 19);
 
-  // Toast Notification
-  const [toast, setToast] = useState(null);
-  const showToast = (message, type = 'dark') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 2400);
-  };
-
   // Sync localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('trx_cart', JSON.stringify(cart));
-    } catch {}
-  }, [cart]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.CART, cart), [cart]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.WISHLIST, wishlist), [wishlist]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.ORDERS, orders), [orders]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.NOTIFICATIONS, notifications), [notifications]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.ADDRESSES, addresses), [addresses]);
+  useEffect(() => safeWriteStorage(STORAGE_KEYS.PROFILE, profile), [profile]);
 
+  // Zoom prevention guards
   useEffect(() => {
-    try {
-      localStorage.setItem('trx_wishlist', JSON.stringify(wishlist));
-    } catch {}
-  }, [wishlist]);
-
-  // Disable Zoom (Pinch & Ctrl+Wheel)
-  useEffect(() => {
+    const preventPinch = (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    };
     const preventWheelZoom = (e) => {
       if (e.ctrlKey || e.metaKey) e.preventDefault();
     };
     const preventGesture = (e) => e.preventDefault();
+
+    document.addEventListener('touchstart', preventPinch, { passive: false });
     window.addEventListener('wheel', preventWheelZoom, { passive: false });
     document.addEventListener('gesturestart', preventGesture, { passive: false });
-    document.addEventListener('gesturechange', preventGesture, { passive: false });
+
     return () => {
+      document.removeEventListener('touchstart', preventPinch);
       window.removeEventListener('wheel', preventWheelZoom);
       document.removeEventListener('gesturestart', preventGesture);
-      document.removeEventListener('gesturechange', preventGesture);
     };
   }, []);
-
-  // Scroll to top on page change
-  useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [route.page, route.productId, route.orderId]);
 
   // Flash Sale Timer
   useEffect(() => {
@@ -814,74 +914,52 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Navigation helpers
-  const navigate = (page, params = {}) => {
-    setHistory((prev) => [...prev, route]);
-    setRoute({ page, productId: params.productId || null, orderId: params.orderId || null });
-    if (page === 'product' && params.productId) {
+  // Auto-advance Hero Banner
+  useEffect(() => {
+    const heroTimer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(heroTimer);
+  }, []);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    window.clearTimeout(window.__trxToastTimer);
+    window.__trxToastTimer = window.setTimeout(() => setToast(null), 2400);
+  };
+
+  const navigate = (route, params = {}) => {
+    const mainRoutes = ['home', 'shop', 'profile', 'notifications'];
+    if (mainRoutes.includes(route) && mainRoutes.includes(currentRoute)) {
+      setNavStack([{ route, params }]);
+    } else {
+      setNavStack((prev) => [...prev, { route, params }]);
+    }
+    if (route === 'product' && params.productId) {
       const prod = PRODUCTS.find((p) => p.id === params.productId);
       if (prod) {
-        setSelectedColor(prod.colors[0]);
-        setSelectedSize(prod.sizes[0]);
+        setSelectedColor(prod.colors[0]?.name || '');
+        setSelectedSize(prod.sizes[0] || '');
         setDetailQty(1);
         setActiveImageIdx(0);
       }
     }
+    requestAnimationFrame(() => {
+      if (mainRef.current) mainRef.current.scrollTop = 0;
+    });
   };
 
   const goBack = () => {
-    if (history.length > 0) {
-      const prev = history[history.length - 1];
-      setHistory((h) => h.slice(0, -1));
-      setRoute(prev);
+    if (navStack.length > 1) {
+      setNavStack((prev) => prev.slice(0, -1));
     } else {
-      setRoute({ page: 'home', productId: null, orderId: null });
+      navigate('home');
     }
   };
 
-  // Cart Actions
-  const addToCart = (product, qty = 1, color = product.colors[0], size = product.sizes[0]) => {
-    setCart((prev) => {
-      const idx = prev.findIndex(
-        (item) => item.productId === product.id && item.color === color && item.size === size
-      );
-      if (idx > -1) {
-        const updated = [...prev];
-        updated[idx] = { ...updated[idx], quantity: Math.min(10, updated[idx].quantity + qty) };
-        return updated;
-      }
-      return [
-        ...prev,
-        {
-          key: `${product.id}-${color}-${size}`,
-          productId: product.id,
-          name: product.name,
-          image: product.images[0],
-          price: product.price,
-          quantity: qty,
-          color,
-          size,
-          selected: true,
-        },
-      ];
-    });
-    showToast(`Added ${product.name} to cart`);
-  };
-
-  const updateCartQty = (key, newQty) => {
-    setCart((prev) => prev.map((item) => (item.key === key ? { ...item, quantity: newQty } : item)));
-  };
-
-  const toggleCartSelect = (key) => {
-    setCart((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, selected: !item.selected } : item))
-    );
-  };
-
-  const removeCartItem = (key) => {
-    setCart((prev) => prev.filter((item) => item.key !== key));
-    showToast('Item removed from cart');
-  };
+  const isStandalone = ['product', 'cart', 'checkout', 'orderDetail'].includes(currentRoute);
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
   const toggleWishlist = (productId) => {
     setWishlist((prev) => {
@@ -891,293 +969,454 @@ export default function App() {
     });
   };
 
-  // Derived Totals
-  const cartCount = useMemo(() => cart.reduce((acc, i) => acc + i.quantity, 0), [cart]);
-  const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
-  const selectedCartItems = useMemo(() => cart.filter((i) => i.selected !== false), [cart]);
-  const cartSubtotal = useMemo(
-    () => selectedCartItems.reduce((acc, i) => acc + i.price * i.quantity, 0),
-    [selectedCartItems]
-  );
-  const couponDiscount = appliedCoupon === 'TRX15' ? Math.round(cartSubtotal * 0.15) : 0;
+  const addToCart = (product, color, size, qty = 1) => {
+    const chosenColor = color || product.colors[0]?.name || 'Default';
+    const chosenSize = size || product.sizes[0] || 'One Size';
+    setCart((prev) => {
+      const idx = prev.findIndex(
+        (i) => i.productId === product.id && i.color === chosenColor && i.size === chosenSize
+      );
+      if (idx > -1) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], qty: next[idx].qty + qty, selected: true };
+        return next;
+      }
+      return [
+        ...prev,
+        {
+          key: `${product.id}-${chosenColor}-${chosenSize}`,
+          productId: product.id,
+          name: product.name,
+          image: product.images[0],
+          price: product.price,
+          color: chosenColor,
+          size: chosenSize,
+          qty,
+          selected: true,
+        },
+      ];
+    });
+    showToast(`Added ${product.name} to cart`);
+  };
+
+  const updateCartQty = (key, qty) => {
+    if (qty <= 0) {
+      setCart((prev) => prev.filter((i) => i.key !== key));
+      return;
+    }
+    setCart((prev) => prev.map((i) => (i.key === key ? { ...i, qty } : i)));
+  };
+
+  const toggleCartSelect = (key) => {
+    setCart((prev) => prev.map((i) => (i.key === key ? { ...i, selected: !i.selected } : i)));
+  };
+
+  // Filtered products
+  const filteredProducts = useMemo(() => {
+    let list = [...PRODUCTS];
+    if (selectedCategory !== 'All') {
+      list = list.filter((p) => p.category === selectedCategory);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+      );
+    }
+    if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+    if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+    return list;
+  }, [selectedCategory, searchQuery, sortBy]);
+
+  // Totals
+  const selectedCartItems = cart.filter((i) => i.selected);
+  const subtotal = selectedCartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const discount = appliedCoupon ? Math.round(subtotal * 0.15) : 0;
   const shippingFee =
-    selectedCartItems.length === 0 ? 0 : deliveryMethod === 'express' ? 12 : cartSubtotal >= 150 ? 0 : 8;
-  const grandTotal = Math.max(0, cartSubtotal - couponDiscount + shippingFee);
+    selectedCartItems.length === 0
+      ? 0
+      : deliveryMethod === 'express'
+        ? subtotal >= 350
+          ? 0
+          : 15
+        : 0;
+  const grandTotal = Math.max(0, subtotal - discount + shippingFee);
 
   const applyCoupon = () => {
     const code = couponInput.trim().toUpperCase();
     if (code === 'TRX15') {
       setAppliedCoupon('TRX15');
-      showToast('Coupon TRX15 applied — 15% off!');
+      showToast('Coupon TRX15 applied (15% off)');
     } else {
-      showToast('Invalid code. Try TRX15', 'danger');
+      showToast('Try code TRX15 for 15% off', 'danger');
     }
   };
 
   const handlePlaceOrder = () => {
     if (selectedCartItems.length === 0 || isPlacingOrder) return;
+    const addr = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
+    if (!addr || !addr.street.trim() || !addr.city.trim()) {
+      setCheckoutError('Please select or add a complete shipping address.');
+      showToast('Complete shipping address required', 'danger');
+      return;
+    }
+    setCheckoutError('');
     setIsPlacingOrder(true);
     setTimeout(() => {
-      const newOrderId = `TRX-${Math.floor(1000 + Math.random() * 9000)}`;
-      const addr = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
       const newOrder = {
-        id: newOrderId,
-        date: 'December 20, 2026',
+        id: `TRX-${Math.floor(1000 + Math.random() * 9000)}`,
+        date: 'Just now',
         status: 'Processing',
         paymentMethod:
           paymentMethod === 'apple-pay'
-            ? 'Apple Pay'
-            : paymentMethod === 'card'
-            ? 'Credit Card •••• 4242'
-            : 'Bank Transfer',
+            ? 'Apple Pay •••• 4242'
+            : paymentMethod === 'fpx'
+              ? 'FPX Online Banking'
+              : 'Card •••• 8819',
         deliveryMethod:
-          deliveryMethod === 'express' ? 'Express Courier (1-2 days)' : 'Standard Shipping (3-5 days)',
+          deliveryMethod === 'express' ? 'Express Courier (1–2 days)' : 'Standard Delivery (3–5 days)',
         address: addr,
-        items: selectedCartItems,
-        subtotal: cartSubtotal,
+        items: selectedCartItems.map((i) => ({
+          productId: i.productId,
+          name: i.name,
+          image: i.image,
+          color: i.color,
+          size: i.size,
+          qty: i.qty,
+          price: i.price,
+        })),
+        subtotal,
         shipping: shippingFee,
-        discount: couponDiscount,
+        discount,
         total: grandTotal,
       };
       setOrders((prev) => [newOrder, ...prev]);
-      setCart((prev) => prev.filter((i) => i.selected === false));
+      setCart((prev) => prev.filter((i) => !i.selected));
       setAppliedCoupon(null);
       setCouponInput('');
-      setNotifications((prev) => [
-        {
-          id: `n-${Date.now()}`,
-          type: 'order',
-          title: `Order #${newOrderId} Confirmed`,
-          message: `We received your order of ${formatPrice(grandTotal)} and are preparing it now.`,
-          time: 'Just now',
-          read: false,
-        },
-        ...prev,
-      ]);
       setIsPlacingOrder(false);
-      showToast('Order placed successfully!');
-      navigate('orderDetail', { orderId: newOrderId });
+      showToast(`Order ${newOrder.id} confirmed!`);
+      navigate('orderDetail', { orderId: newOrder.id });
     }, 650);
   };
 
-  // Filtered Shop Products
-  const filteredProducts = useMemo(() => {
-    let list = PRODUCTS.filter((p) => {
-      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
-      const matchesSearch =
-        !searchQuery.trim() ||
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.category.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCat && matchesSearch;
-    });
-    if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
-    if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
-    if (sortBy === 'rating') list = [...list].sort((a, b) => b.rating - a.rating);
-    return list;
-  }, [selectedCategory, searchQuery, sortBy]);
-
-  const isStandalone = ['product', 'cart', 'checkout', 'orderDetail'].includes(route.page);
-  const activeProduct = PRODUCTS.find((p) => p.id === route.productId) || PRODUCTS[0];
-  const activeOrder = orders.find((o) => o.id === route.orderId) || orders[0];
-
-  const flashHours = String(Math.floor(flashSeconds / 3600)).padStart(2, '0');
-  const flashMinutes = String(Math.floor((flashSeconds % 3600) / 60)).padStart(2, '0');
-  const flashSecs = String(flashSeconds % 60).padStart(2, '0');
+  const formatCountdown = (totalSec) => {
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
 
   // ==========================================================================
   // PAGE RENDERERS
   // ==========================================================================
-  const renderHome = () => (
-    <div className="px-4 py-4 space-y-6 animate-page pb-8">
-      {/* Greeting */}
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[12px] font-medium text-[#737373]">Good morning, Alex</p>
-          <h1 className="text-[22px] font-bold tracking-[-0.03em] text-[#171717]">
-            Curated essentials.
-          </h1>
-        </div>
-        <div className="w-10 h-10 rounded-full overflow-hidden border border-[#EEEEEE] bg-white">
-          <img
-            src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
-            alt="Alex"
-            className="w-full h-full object-cover"
-          />
-        </div>
-      </div>
+  const renderHome = () => {
+    const activeHero = HERO_SLIDES[heroIdx] || HERO_SLIDES[0];
+    const flashProducts = PRODUCTS.filter((p) => p.isFlashSale);
+    const newArrivals = PRODUCTS.filter((p) => p.isNew);
+    const recommended = PRODUCTS.filter((p) => !p.isBestSeller).slice(0, 4);
 
-      {/* Featured Carousel -> Flash Sale */}
-      <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-3.5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#171717] text-[#D9FF43] text-[11px] font-black tracking-wide uppercase">
-              <Sparkles className="w-3 h-3" /> Flash Sale
-            </span>
-            <div className="flex items-center gap-1 text-[11px] font-bold tabular-nums">
-              <span className="px-1.5 py-0.5 rounded-md bg-[#171717] text-white">{flashHours}</span>
-              <span className="text-[#171717]">:</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#171717] text-white">{flashMinutes}</span>
-              <span className="text-[#171717]">:</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#EF4444] text-white">{flashSecs}</span>
-            </div>
+    return (
+      <div className="px-4 py-4 space-y-6 animate-page pb-8">
+        {/* Greeting */}
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[12px] font-medium text-[#737373]">
+              Good morning, {profile.name.split(' ')[0]}
+            </p>
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-[#171717]">
+              Curated essentials.
+            </h1>
           </div>
           <button
             type="button"
-            onClick={() => {
-              setSortBy('price-asc');
-              navigate('shop');
-            }}
-            className="text-[12px] font-semibold text-[#171717] flex items-center gap-0.5 shrink-0"
+            onClick={() => navigate('profile')}
+            className="w-10 h-10 rounded-full overflow-hidden border border-[#EEEEEE] bg-white shrink-0 active:scale-95 transition-transform"
           >
-            See all <ChevronRight className="w-3.5 h-3.5" />
+            <img
+              src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
+              alt={profile.name}
+              className="w-full h-full object-cover"
+            />
           </button>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-          {PRODUCTS.filter((p) => p.isFeatured).map((prod, idx) => {
-            const stockPercent = [84, 71, 92, 63][idx % 4];
-            const discount = calcDiscount(prod.price, prod.originalPrice);
-            return (
-              <div
-                key={prod.id}
-                onClick={() => navigate('product', { productId: prod.id })}
-                className="w-[152px] shrink-0 cursor-pointer group flex flex-col"
-              >
-                <div className="relative aspect-square rounded-[16px] overflow-hidden bg-[#F4F4F2] border border-[#EEEEEE]">
-                  <img
-                    src={prod.images[0]}
-                    alt={prod.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  {discount > 0 && (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#EF4444] text-white text-[10px] font-bold">
-                      -{discount}%
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    aria-label="Toggle wishlist"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleWishlist(prod.id);
-                    }}
-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-90 transition-transform"
-                  >
-                    <Heart
-                      className={`w-3.5 h-3.5 ${
-                        wishlist.includes(prod.id)
-                          ? 'fill-[#EF4444] text-[#EF4444]'
-                          : 'text-[#171717]'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div className="pt-2 space-y-1">
-                  <PriceTag price={prod.price} originalPrice={prod.originalPrice} size="sm" />
-                  <p className="text-[12px] font-medium text-[#171717] truncate">{prod.name}</p>
-                  <div className="relative h-4 rounded-full bg-[#F3F3F1] overflow-hidden flex items-center justify-center">
-                    <div
-                      className="absolute inset-y-0 left-0 bg-[#D9FF43] rounded-full"
-                      style={{ width: `${stockPercent}%` }}
-                    />
-                    <span className="relative z-10 text-[10px] font-extrabold text-[#171717] tracking-tight">
-                      {stockPercent >= 85 ? 'Almost Sold Out' : `${stockPercent}% Claimed`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Promo Strip */}
-      <div className="bg-[#171717] rounded-[20px] p-4 flex items-center justify-between text-white">
-          <div className="space-y-0.5">
-          <p className="text-[11px] font-semibold text-[#D9FF43] tracking-wide uppercase">
-            Member Perk
-          </p>
-          <p className="text-[15px] font-bold">Take 15% off with TRX15</p>
-          <p className="text-[12px] text-white/60">Valid on all orders in cart.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setCouponInput('TRX15');
-            setAppliedCoupon('TRX15');
-            showToast('Code TRX15 copied & applied!');
-          }}
-          className="px-3.5 py-2 rounded-full bg-[#D9FF43] text-[#171717] text-[12px] font-bold active:scale-95 transition-transform shrink-0"
-        >
-          Apply
-        </button>
-      </div>
-
-      {/* Best Sellers Grid */}
-      <div>
-        <SectionHeader
-          title="Best Sellers"
-          actionLabel="See all"
-          onAction={() => navigate('shop')}
+        {/* Search Bar */}
+        <SearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search sneakers, audio, apparel..."
         />
-        <div className="grid grid-cols-2 gap-3">
-          {PRODUCTS.filter((p) => p.isBestSeller)
-            .slice(0, 4)
-            .map((prod) => (
+        {searchQuery.trim() && (
+          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-3 space-y-2">
+            <div className="flex items-center justify-between text-[12px] text-[#737373]">
+              <span>Results for "{searchQuery}"</span>
+              <button
+                type="button"
+                onClick={() => navigate('shop')}
+                className="font-semibold text-[#171717]"
+              >
+                View all
+              </button>
+            </div>
+            {filteredProducts.length === 0 ? (
+              <p className="text-[13px] text-[#737373] py-2">No matching products found.</p>
+            ) : (
+              filteredProducts.slice(0, 3).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => navigate('product', { productId: p.id })}
+                  className="w-full flex items-center gap-3 p-1.5 rounded-[12px] hover:bg-[#F8F8F7] text-left"
+                >
+                  <img
+                    src={p.images[0]}
+                    alt={p.name}
+                    className="w-11 h-11 rounded-[10px] object-cover bg-[#F4F4F2]"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold truncate">{p.name}</p>
+                    <p className="text-[12px] text-[#737373]">{formatPrice(p.price)}</p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Hero Banner Slider */}
+        <div className="relative h-[204px] rounded-[22px] overflow-hidden bg-[#171717] border border-[#EEEEEE]">
+          <img
+            src={activeHero.image}
+            alt={activeHero.title}
+            className="w-full h-full object-cover opacity-70 transition-all duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-5 flex flex-col justify-end text-white">
+            <span className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[#D9FF43] text-[#171717] text-[10px] font-extrabold tracking-wide mb-2">
+              {activeHero.tag}
+            </span>
+            <h2 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
+              {activeHero.title}
+            </h2>
+            <p className="text-[12.5px] text-white/80 mt-0.5">{activeHero.subtitle}</p>
+            <div className="flex items-center justify-between mt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(activeHero.category);
+                  navigate('shop');
+                }}
+                className="px-4 py-2 rounded-full bg-white text-[#171717] text-[12px] font-bold active:scale-95 transition-transform"
+              >
+                {activeHero.cta}
+              </button>
+              <div className="flex gap-1.5">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.tag}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    onClick={() => setHeroIdx(idx)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === heroIdx ? 'w-5 bg-[#D9FF43]' : 'w-1.5 bg-white/50'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Shop by Category */}
+        <div>
+          <SectionHeader
+            title="Shop by Category"
+            actionLabel="All"
+            onAction={() => {
+              setSelectedCategory('All');
+              navigate('shop');
+            }}
+          />
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  navigate('shop');
+                }}
+                className="shrink-0 px-4 py-2.5 rounded-[14px] bg-white border border-[#EEEEEE] text-[12.5px] font-semibold text-[#171717] hover:border-[#171717] active:scale-95 transition-all"
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Flash Sale Section */}
+        <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-3.5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-[10px] bg-[#171717] text-[#D9FF43] flex items-center justify-center">
+                <Flame className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-[15.5px] font-extrabold tracking-[-0.02em] leading-none">
+                  Flash Sale
+                </h2>
+                <p className="text-[11px] text-[#737373] mt-0.5">Limited stock · TRX deals</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 bg-[#171717] text-[#D9FF43] px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+              <Clock className="w-3.5 h-3.5" />
+              {formatCountdown(flashSeconds)}
+            </div>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            {flashProducts.map((prod) => (
+              <div key={prod.id} className="w-[152px] shrink-0">
+                <ProductCard
+                  product={prod}
+                  isWishlisted={wishlist.includes(prod.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onOpen={(id) => navigate('product', { productId: id })}
+                  showStockBar
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Best Sellers Grid */}
+        <div>
+          <SectionHeader
+            title="Best Sellers"
+            actionLabel="See all"
+            onAction={() => navigate('shop')}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            {PRODUCTS.filter((p) => p.isBestSeller)
+              .slice(0, 4)
+              .map((prod) => (
+                <ProductCard
+                  key={prod.id}
+                  product={prod}
+                  isWishlisted={wishlist.includes(prod.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onOpen={(id) => navigate('product', { productId: id })}
+                />
+              ))}
+          </div>
+        </div>
+
+        {/* Promotional Banner */}
+        <div className="rounded-[20px] bg-[#171717] text-white p-4 flex items-center justify-between gap-3">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#D9FF43] uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" /> Member Voucher
+            </span>
+            <p className="text-[15px] font-bold">Extra 15% off with TRX15</p>
+            <p className="text-[11.5px] text-white/70">Free Express shipping over RM 350.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('cart')}
+            className="shrink-0 px-3.5 py-2.5 rounded-[14px] bg-[#D9FF43] text-[#171717] text-[12px] font-extrabold active:scale-95 transition-transform"
+          >
+            Claim
+          </button>
+        </div>
+
+        {/* New Arrivals Carousel */}
+        <div>
+          <SectionHeader
+            title="New Arrivals"
+            actionLabel="Shop all"
+            onAction={() => {
+              setSortBy('rating');
+              navigate('shop');
+            }}
+          />
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+            {newArrivals.map((prod) => (
+              <div key={prod.id} className="w-[168px] shrink-0">
+                <ProductCard
+                  product={prod}
+                  isWishlisted={wishlist.includes(prod.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onOpen={(id) => navigate('product', { productId: id })}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recommended For You */}
+        <div>
+          <SectionHeader title="Recommended for You" />
+          <div className="grid grid-cols-2 gap-3">
+            {recommended.map((prod) => (
               <ProductCard
                 key={prod.id}
                 product={prod}
                 isWishlisted={wishlist.includes(prod.id)}
                 onToggleWishlist={toggleWishlist}
                 onOpen={(id) => navigate('product', { productId: id })}
-                onQuickAdd={addToCart}
               />
             ))}
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderShop = () => (
     <div className="px-4 py-4 space-y-4 animate-page pb-8">
       <div className="flex items-center justify-between">
         <h1 className="text-[22px] font-bold tracking-[-0.03em]">Shop</h1>
-        <span className="text-[12px] font-medium text-[#737373]">
+        <span className="text-[12px] font-medium text-[#737373] tabular-nums">
           {filteredProducts.length} items
         </span>
       </div>
 
-      <SearchBar value={searchQuery} onChange={setSearchQuery} />
+      <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search catalog..." />
 
       {/* Category Chips */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setSelectedCategory(cat)}
-            className={`shrink-0 px-3.5 py-2 rounded-full text-[12.5px] font-medium border transition-colors ${
-              selectedCategory === cat
-                ? 'bg-[#171717] text-white border-[#171717]'
-                : 'bg-white text-[#171717] border-[#EEEEEE]'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+        {CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`shrink-0 px-3.5 py-2 rounded-full text-[12.5px] font-semibold transition-colors ${
+                active
+                  ? 'bg-[#171717] text-[#D9FF43]'
+                  : 'bg-white text-[#171717] border border-[#EEEEEE]'
+              }`}
+            >
+              {cat}
+            </button>
+          );
+        })}
       </div>
 
       {/* Sort Row */}
-      <div className="flex items-center justify-between bg-white border border-[#EEEEEE] rounded-[14px] px-3 py-2">
-        <div className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#737373]">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#737373]">
           <SlidersHorizontal className="w-3.5 h-3.5" /> Sort by
-        </div>
+        </span>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="text-[13px] font-semibold text-[#171717] bg-transparent focus:outline-none"
+          className="bg-white border border-[#EEEEEE] rounded-[12px] px-3 py-1.5 text-[12.5px] font-semibold text-[#171717] focus:outline-none"
         >
           <option value="featured">Featured</option>
           <option value="price-asc">Price: Low to High</option>
@@ -1187,23 +1426,22 @@ export default function App() {
       </div>
 
       {filteredProducts.length === 0 ? (
-        <div className="py-16 text-center space-y-2">
-          <Search className="w-10 h-10 text-[#A3A3A3] mx-auto" />
-          <p className="text-[15px] font-semibold">No products found</p>
-          <p className="text-[13px] text-[#737373]">Try adjusting your search or category.</p>
+        <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-8 text-center space-y-2">
+          <p className="text-[15px] font-bold">No products found</p>
+          <p className="text-[13px] text-[#737373]">Try clearing your search or category filter.</p>
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
               setSelectedCategory('All');
             }}
-            className="mt-2 px-4 py-2 rounded-full bg-[#171717] text-white text-[13px] font-medium"
+            className="mt-2 px-4 py-2 rounded-full bg-[#171717] text-white text-[12.5px] font-semibold"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5">
           {filteredProducts.map((prod) => (
             <ProductCard
               key={prod.id}
@@ -1211,7 +1449,6 @@ export default function App() {
               isWishlisted={wishlist.includes(prod.id)}
               onToggleWishlist={toggleWishlist}
               onOpen={(id) => navigate('product', { productId: id })}
-              onQuickAdd={addToCart}
             />
           ))}
         </div>
@@ -1224,29 +1461,25 @@ export default function App() {
       {
         icon: Package,
         label: 'My Orders',
-        sub: `${orders.length} active`,
+        sub: `${orders.length} order${orders.length > 1 ? 's' : ''}`,
         action: () => navigate('orderDetail', { orderId: orders[0]?.id }),
       },
       {
         icon: Heart,
         label: 'Wishlist',
         sub: `${wishlist.length} saved`,
-        action: () => {
-          setSelectedCategory('All');
-          navigate('shop');
-          showToast(`${wishlist.length} items saved in your wishlist`);
-        },
+        action: () => setProfileModal('wishlist'),
       },
       {
         icon: MapPin,
         label: 'Shipping Addresses',
         sub: `${addresses.length} saved`,
-        action: () => showToast('Default address: San Francisco, CA'),
+        action: () => setProfileModal('addresses'),
       },
       {
         icon: CreditCard,
         label: 'Payment Methods',
-        sub: 'Apple Pay, Visa ••42',
+        sub: 'Apple Pay, FPX',
         action: () => showToast('Apple Pay set as primary'),
       },
       {
@@ -1259,30 +1492,32 @@ export default function App() {
         icon: HelpCircle,
         label: 'Help Center',
         sub: '24/7 concierge support',
-        action: () => showToast('Support chat is ready to help'),
+        action: () => showToast('TRX Concierge is online'),
       },
     ];
 
     return (
       <div className="px-4 py-4 space-y-5 animate-page pb-8">
-        {/* Profile Card */}
         <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-4 flex items-center gap-4">
           <div className="w-16 h-16 rounded-full overflow-hidden border border-[#EEEEEE] shrink-0">
             <img
               src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
-              alt="Alex Morgan"
+              alt={profile.name}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-[18px] font-bold truncate">Alex Morgan</h2>
+              <h2 className="text-[18px] font-bold truncate">{profile.name}</h2>
               <Badge variant="accent">PRO</Badge>
             </div>
-            <p className="text-[13px] text-[#737373] truncate">alex.morgan@trxstore.com</p>
+            <p className="text-[13px] text-[#737373] truncate">{profile.email}</p>
             <button
               type="button"
-              onClick={() => showToast('Profile editing opened')}
+              onClick={() => {
+                setEditForm({ name: profile.name, email: profile.email });
+                setProfileModal('edit');
+              }}
               className="mt-1.5 text-[12px] font-semibold text-[#171717] underline underline-offset-2"
             >
               Edit Profile
@@ -1290,53 +1525,35 @@ export default function App() {
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-2.5">
-          {[
-            { label: 'Orders', value: orders.length },
-            { label: 'Wishlist', value: wishlist.length },
-            { label: 'Points', value: '1,240' },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="bg-white border border-[#EEEEEE] rounded-[16px] py-3 text-center"
-            >
-              <p className="text-[18px] font-bold text-[#171717]">{stat.value}</p>
-              <p className="text-[11px] font-medium text-[#737373]">{stat.label}</p>
-            </div>
-          ))}
+        <div className="bg-white rounded-[20px] border border-[#EEEEEE] divide-y divide-[#EEEEEE] overflow-hidden">
+          {menuItems.map((m) => {
+            const Icon = m.icon;
+            return (
+              <button
+                key={m.label}
+                type="button"
+                onClick={m.action}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-[#F8F8F7] transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-[12px] bg-[#F8F8F7] flex items-center justify-center text-[#171717]">
+                    <Icon className="w-[18px] h-[18px]" />
+                  </div>
+                  <div>
+                    <p className="text-[14px] font-semibold text-[#171717]">{m.label}</p>
+                    <p className="text-[12px] text-[#737373]">{m.sub}</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#A3A3A3]" />
+              </button>
+            );
+          })}
         </div>
 
-        {/* Menu List */}
-        <div className="bg-white rounded-[20px] border border-[#EEEEEE] divide-y divide-[#F3F3F1] overflow-hidden">
-          {menuItems.map(({ icon: Icon, label, sub, action }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={action}
-              className="w-full px-4 py-3.5 flex items-center justify-between active:bg-[#F8F8F7] transition-colors text-left"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#F8F8F7] flex items-center justify-center text-[#171717]">
-                  <Icon className="w-[18px] h-[18px]" />
-                </div>
-                <div>
-                  <p className="text-[14px] font-semibold text-[#171717]">{label}</p>
-                  <p className="text-[12px] text-[#737373]">{sub}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A3A3A3]" />
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => showToast('Signed out of demo session')}
-          className="w-full h-12 rounded-[16px] bg-white border border-[#EEEEEE] text-[#EF4444] font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
-        >
-          <LogOut className="w-4 h-4" /> Log Out
-        </button>
+        <SecondaryButton onClick={() => showToast('Signed out of session')}>
+          <LogOut className="w-4 h-4 text-[#EF4444]" />
+          <span className="text-[#EF4444]">Sign Out</span>
+        </SecondaryButton>
       </div>
     );
   };
@@ -1352,7 +1569,7 @@ export default function App() {
               setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
               showToast('All marked as read');
             }}
-            className="text-[12.5px] font-semibold text-[#171717] underline underline-offset-2"
+            className="text-[12.5px] font-semibold text-[#171717] underline"
           >
             Mark all read
           </button>
@@ -1360,10 +1577,10 @@ export default function App() {
       </div>
 
       {notifications.length === 0 ? (
-        <div className="py-20 text-center space-y-2">
-          <Bell className="w-10 h-10 text-[#A3A3A3] mx-auto" />
-          <p className="text-[15px] font-semibold">You're all caught up</p>
-          <p className="text-[13px] text-[#737373]">No new alerts at the moment.</p>
+        <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-10 text-center space-y-2">
+          <Bell className="w-8 h-8 mx-auto text-[#A3A3A3]" />
+          <p className="text-[15px] font-bold">No notifications</p>
+          <p className="text-[13px] text-[#737373]">Order updates and drops appear here.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -1371,41 +1588,23 @@ export default function App() {
             <button
               key={n.id}
               type="button"
-              onClick={() => {
+              onClick={() =>
                 setNotifications((prev) =>
                   prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
-                );
-                if (n.type === 'order') navigate('orderDetail', { orderId: orders[0]?.id });
-              }}
-              className={`w-full text-left p-4 rounded-[18px] border transition-colors flex gap-3.5 ${
-                n.read
-                  ? 'bg-white border-[#EEEEEE]'
-                  : 'bg-white border-[#171717]/20 shadow-[0_4px_12px_rgba(0,0,0,0.03)]'
+                )
+              }
+              className={`w-full text-left p-4 rounded-[18px] border transition-colors ${
+                n.read ? 'bg-white border-[#EEEEEE]' : 'bg-white border-[#171717]/20'
               }`}
             >
-              <div
-                className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center ${
-                  n.type === 'promo'
-                    ? 'bg-[#D9FF43] text-[#171717]'
-                    : 'bg-[#171717] text-white'
-                }`}
-              >
-                {n.type === 'order' ? (
-                  <Truck className="w-[18px] h-[18px]" />
-                ) : n.type === 'promo' ? (
-                  <Tag className="w-[18px] h-[18px]" />
-                ) : (
-                  <CreditCard className="w-[18px] h-[18px]" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[14px] font-semibold text-[#171717]">{n.title}</p>
-                  {!n.read && <span className="w-2 h-2 rounded-full bg-[#EF4444] mt-1.5 shrink-0" />}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {!n.read && <span className="w-2 h-2 rounded-full bg-[#D9FF43] ring-1 ring-[#171717]" />}
+                  <p className="text-[14px] font-bold text-[#171717]">{n.title}</p>
                 </div>
-                <p className="text-[12.5px] text-[#737373] mt-0.5 leading-relaxed">{n.message}</p>
-                <p className="text-[11px] font-medium text-[#A3A3A3] mt-2">{n.time}</p>
+                <span className="text-[11px] text-[#A3A3A3] shrink-0">{n.time}</span>
               </div>
+              <p className="text-[13px] text-[#737373] mt-1">{n.body}</p>
             </button>
           ))}
         </div>
@@ -1413,44 +1612,48 @@ export default function App() {
     </div>
   );
 
+  const activeProduct = useMemo(
+    () => PRODUCTS.find((p) => p.id === currentNav.params?.productId) || PRODUCTS[0],
+    [currentNav.params]
+  );
+
   const renderProductDetail = () => {
-    const prod = activeProduct;
-    const discount = calcDiscount(prod.price, prod.originalPrice);
-    const isLiked = wishlist.includes(prod.id);
-    const related = PRODUCTS.filter((p) => p.id !== prod.id).slice(0, 4);
+    const product = activeProduct;
+    const discountPct =
+      product.originalPrice > product.price
+        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+        : 0;
 
     return (
       <div className="animate-page pb-6">
         {/* Image Gallery */}
-        <div className="relative aspect-[4/4] bg-[#F3F3F1] overflow-hidden">
+        <div className="relative aspect-square bg-[#EFEFED]">
           <img
-            src={prod.images[activeImageIdx] || prod.images[0]}
-            alt={prod.name}
+            src={product.images[activeImageIdx] || product.images[0]}
+            alt={product.name}
             className="w-full h-full object-cover"
           />
-          {discount > 0 && (
-            <Badge variant="accent" className="absolute top-4 left-4">
-              -{discount}% OFF
-            </Badge>
-          )}
           <button
             type="button"
-            onClick={() => toggleWishlist(prod.id)}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center shadow-sm active:scale-90 transition-transform"
+            onClick={() => toggleWishlist(product.id)}
+            aria-label="Save product"
+            className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center active:scale-90 transition-transform"
           >
             <Heart
-              className={`w-5 h-5 ${isLiked ? 'fill-[#EF4444] text-[#EF4444]' : 'text-[#171717]'}`}
+              className={`w-5 h-5 ${
+                wishlist.includes(product.id) ? 'fill-[#EF4444] text-[#EF4444]' : 'text-[#171717]'
+              }`}
             />
           </button>
-          {prod.images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1.5 rounded-full">
-              {prod.images.map((_, idx) => (
+          {product.images.length > 1 && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+              {product.images.map((img, idx) => (
                 <button
-                  key={idx}
+                  key={img}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
                   className={`h-1.5 rounded-full transition-all ${
-                    activeImageIdx === idx ? 'w-5 bg-[#D9FF43]' : 'w-1.5 bg-white/60'
+                    idx === activeImageIdx ? 'w-5 bg-[#171717]' : 'w-1.5 bg-white/80'
                   }`}
                 />
               ))}
@@ -1458,82 +1661,97 @@ export default function App() {
           )}
         </div>
 
-        <div className="px-4 pt-5 space-y-5">
-          {/* Title & Price */}
-          <div className="space-y-1.5">
+        <div className="px-4 py-5 space-y-5">
+          <div>
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-[#737373] uppercase tracking-wider">
-                {prod.brand}
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[#737373]">
+                {product.brand} · {product.category}
               </span>
-              <RatingStars rating={prod.rating} reviews={prod.reviews} />
+              {discountPct > 0 && <Badge variant="accent">Save {discountPct}%</Badge>}
             </div>
-            <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[#171717]">
-              {prod.name}
-            </h1>
-            <PriceTag price={prod.price} originalPrice={prod.originalPrice} size="lg" />
+            <h1 className="text-[21px] font-bold tracking-[-0.02em] mt-1">{product.name}</h1>
+            <div className="flex items-center gap-3 mt-2">
+              <span className="text-[20px] font-extrabold tabular-nums">
+                {formatPrice(product.price)}
+              </span>
+              {product.originalPrice > product.price && (
+                <span className="text-[14px] text-[#A3A3A3] line-through tabular-nums">
+                  {formatPrice(product.originalPrice)}
+                </span>
+              )}
+              <span className="ml-auto inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#737373]">
+                <Star className="w-3.5 h-3.5 fill-[#171717] text-[#171717]" />
+                {product.rating} ({product.reviewCount})
+              </span>
+            </div>
           </div>
 
+          <p className="text-[13.5px] leading-relaxed text-[#525252]">{product.description}</p>
+
           {/* Color Selector */}
-          <div>
-            <p className="text-[13px] font-semibold text-[#171717] mb-2">Color</p>
-            <div className="flex items-center gap-2.5">
-              {prod.colors.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setSelectedColor(c)}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-transform active:scale-90 ${
-                    selectedColor === c ? 'border-[#171717]' : 'border-transparent'
-                  }`}
-                >
-                  <span
-                    className="w-7 h-7 rounded-full border border-black/10"
-                    style={{ backgroundColor: c }}
-                  />
-                </button>
-              ))}
+          <div className="space-y-2">
+            <p className="text-[12.5px] font-bold">
+              Color: <span className="font-medium text-[#737373]">{selectedColor || product.colors[0]?.name}</span>
+            </p>
+            <div className="flex gap-2.5">
+              {product.colors.map((c) => {
+                const active = (selectedColor || product.colors[0]?.name) === c.name;
+                return (
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => setSelectedColor(c.name)}
+                    className={`px-3 py-2 rounded-[12px] border flex items-center gap-2 text-[12.5px] font-semibold ${
+                      active ? 'border-[#171717] bg-[#F8F8F7]' : 'border-[#EEEEEE] bg-white'
+                    }`}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full border border-black/15"
+                      style={{ backgroundColor: c.hex }}
+                    />
+                    {c.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Size Selector */}
-          <div>
-            <p className="text-[13px] font-semibold text-[#171717] mb-2">Size</p>
+          <div className="space-y-2">
+            <p className="text-[12.5px] font-bold">Size</p>
             <div className="flex flex-wrap gap-2">
-              {prod.sizes.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSelectedSize(s)}
-                  className={`min-w-[52px] h-10 px-3 rounded-[12px] text-[13px] font-semibold border transition-colors ${
-                    selectedSize === s
-                      ? 'bg-[#171717] text-white border-[#171717]'
-                      : 'bg-white text-[#171717] border-[#EEEEEE]'
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
+              {product.sizes.map((s) => {
+                const active = (selectedSize || product.sizes[0]) === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSelectedSize(s)}
+                    className={`min-w-[54px] h-10 px-3 rounded-[12px] border text-[12.5px] font-bold ${
+                      active
+                        ? 'bg-[#171717] text-[#D9FF43] border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#EEEEEE]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Quantity */}
-          <div className="flex items-center justify-between py-2 border-y border-[#EEEEEE]">
-            <span className="text-[14px] font-semibold">Quantity</span>
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[13px] font-bold">Quantity</span>
             <QuantitySelector value={detailQty} onChange={setDetailQty} />
           </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <h3 className="text-[15px] font-bold">Overview</h3>
-            <p className="text-[13.5px] text-[#737373] leading-relaxed">{prod.description}</p>
-          </div>
-
           {/* Specs */}
-          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2">
-            <h3 className="text-[14px] font-bold mb-1">Highlights</h3>
-            {prod.specs.map((spec) => (
-              <div key={spec} className="flex items-center gap-2 text-[13px] text-[#171717]">
-                <Check className="w-4 h-4 text-[#16A34A] shrink-0" />
+          <div className="bg-[#F8F8F7] rounded-[18px] p-4 space-y-2">
+            <p className="text-[12.5px] font-bold">Specifications</p>
+            {product.specs.map((spec) => (
+              <div key={spec} className="flex items-center gap-2 text-[12.5px] text-[#525252]">
+                <Check className="w-3.5 h-3.5 text-[#171717]" />
                 <span>{spec}</span>
               </div>
             ))}
@@ -1541,37 +1759,17 @@ export default function App() {
 
           {/* Delivery Info */}
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="bg-white border border-[#EEEEEE] rounded-[16px] p-3 flex items-center gap-2.5">
-              <Truck className="w-5 h-5 text-[#171717] shrink-0" />
-              <div>
-                <p className="text-[12px] font-bold">Free Shipping</p>
-                <p className="text-[11px] text-[#737373]">Orders over RM 150</p>
-              </div>
+            <div className="bg-white rounded-[16px] border border-[#EEEEEE] p-3 flex items-center gap-2.5">
+              <Truck className="w-4 h-4 text-[#171717] shrink-0" />
+              <span className="text-[11.5px] font-medium text-[#525252]">
+                Free express over RM 350
+              </span>
             </div>
-            <div className="bg-white border border-[#EEEEEE] rounded-[16px] p-3 flex items-center gap-2.5">
-              <ShieldCheck className="w-5 h-5 text-[#171717] shrink-0" />
-              <div>
-                <p className="text-[12px] font-bold">30-Day Returns</p>
-                <p className="text-[11px] text-[#737373]">No questions asked</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Related */}
-          <div className="pt-2">
-            <SectionHeader title="You May Also Like" />
-            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
-              {related.map((p) => (
-                <div key={p.id} className="w-[180px] shrink-0">
-                  <ProductCard
-                    product={p}
-                    isWishlisted={wishlist.includes(p.id)}
-                    onToggleWishlist={toggleWishlist}
-                    onOpen={(id) => navigate('product', { productId: id })}
-                    onQuickAdd={addToCart}
-                  />
-                </div>
-              ))}
+            <div className="bg-white rounded-[16px] border border-[#EEEEEE] p-3 flex items-center gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#171717] shrink-0" />
+              <span className="text-[11.5px] font-medium text-[#525252]">
+                2-year TRX warranty
+              </span>
             </div>
           </div>
         </div>
@@ -1580,78 +1778,78 @@ export default function App() {
   };
 
   const renderCart = () => (
-    <div className="px-4 py-4 space-y-4 animate-page pb-6">
+    <div className="px-4 py-4 space-y-4 animate-page pb-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-[22px] font-bold tracking-[-0.03em]">Your Cart</h1>
-        <span className="text-[13px] font-medium text-[#737373]">{cartCount} items</span>
+        <h1 className="text-[22px] font-bold tracking-[-0.03em]">Cart</h1>
+        <span className="text-[12.5px] text-[#737373]">{cart.length} items</span>
       </div>
 
       {cart.length === 0 ? (
-        <div className="py-20 text-center space-y-3">
-          <div className="w-16 h-16 rounded-full bg-white border border-[#EEEEEE] flex items-center justify-center mx-auto">
-            <ShoppingBag className="w-7 h-7 text-[#A3A3A3]" />
-          </div>
+        <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-10 text-center space-y-3">
+          <ShoppingBag className="w-9 h-9 mx-auto text-[#A3A3A3]" />
           <p className="text-[16px] font-bold">Your cart is empty</p>
-          <p className="text-[13px] text-[#737373] max-w-[220px] mx-auto">
-            Explore our latest minimalist essentials and add something you love.
+          <p className="text-[13px] text-[#737373]">
+            Explore TRX footwear, audio, and daily essentials.
           </p>
-          <div className="pt-2 max-w-[200px] mx-auto">
-            <PrimaryButton onClick={() => navigate('shop')}>Start Shopping</PrimaryButton>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate('shop')}
+            className="px-5 py-2.5 rounded-full bg-[#171717] text-[#D9FF43] text-[13px] font-bold"
+          >
+            Browse Shop
+          </button>
         </div>
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {cart.map((item) => (
               <div
                 key={item.key}
-                className="bg-white rounded-[18px] border border-[#EEEEEE] p-3 flex gap-3 items-center"
+                className="bg-white rounded-[18px] border border-[#EEEEEE] p-3 flex gap-3"
               >
                 <button
                   type="button"
                   onClick={() => toggleCartSelect(item.key)}
-                  className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                    item.selected !== false
+                  aria-label="Select item"
+                  className={`self-center w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                    item.selected
                       ? 'bg-[#171717] border-[#171717] text-[#D9FF43]'
-                      : 'border-[#D4D4D4] bg-white'
+                      : 'border-[#D4D4D4]'
                   }`}
                 >
-                  {item.selected !== false && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  {item.selected && <Check className="w-3 h-3 stroke-[3]" />}
                 </button>
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-20 h-20 rounded-[14px] object-cover bg-[#F4F4F2] shrink-0"
+                  onClick={() => navigate('product', { productId: item.productId })}
+                  className="w-20 h-20 rounded-[14px] object-cover bg-[#F4F4F2] shrink-0 cursor-pointer"
                 />
-                <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-[13.5px] font-semibold truncate">{item.name}</h3>
-                      <p className="text-[11.5px] text-[#737373] mt-0.5 flex items-center gap-1.5">
-                        Size {item.size}
-                        <span
-                          className="w-3 h-3 rounded-full border border-black/15 inline-block"
-                          style={{ backgroundColor: item.color }}
-                        />
+                      <p className="text-[13.5px] font-bold truncate">{item.name}</p>
+                      <p className="text-[11.5px] text-[#737373]">
+                        {item.color} · {item.size}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => removeCartItem(item.key)}
+                      onClick={() => updateCartQty(item.key, 0)}
+                      aria-label="Remove item"
                       className="text-[#A3A3A3] hover:text-[#EF4444] p-1"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[15px] font-bold">
-                      {formatPrice(item.price * item.quantity)}
-                    </span>
+                  <div className="flex items-center justify-between mt-2">
                     <QuantitySelector
-                      compact
-                      value={item.quantity}
+                      value={item.qty}
                       onChange={(q) => updateCartQty(item.key, q)}
                     />
+                    <span className="text-[13.5px] font-bold tabular-nums">
+                      {formatPrice(item.price * item.qty)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1659,44 +1857,54 @@ export default function App() {
           </div>
 
           {/* Coupon */}
-          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-3 flex gap-2">
-            <input
-              type="text"
-              value={couponInput}
-              onChange={(e) => setCouponInput(e.target.value)}
-              placeholder="Promo code (try TRX15)"
-              className="flex-1 bg-[#F8F8F7] rounded-[12px] px-3 text-[13.5px] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={applyCoupon}
-              className="px-4 h-10 rounded-[12px] bg-[#171717] text-white text-[13px] font-semibold active:scale-95 transition-transform"
-            >
-              Apply
-            </button>
+          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-3.5 space-y-2">
+            <div className="flex items-center gap-2 text-[12.5px] font-bold">
+              <Tag className="w-4 h-4" /> Promo Code
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                placeholder="Enter TRX15"
+                className="flex-1 h-10 px-3 rounded-[12px] bg-[#F8F8F7] border border-[#EEEEEE] text-[13.5px] uppercase focus:outline-none focus:border-[#171717]"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                className="px-4 h-10 rounded-[12px] bg-[#171717] text-white text-[13px] font-semibold"
+              >
+                Apply
+              </button>
+            </div>
+            {appliedCoupon && (
+              <p className="text-[12px] font-semibold text-[#16A34A]">
+                {appliedCoupon} applied — saved {formatPrice(discount)}
+              </p>
+            )}
           </div>
 
           {/* Summary */}
-          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2.5 text-[13.5px]">
+          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2 text-[13px]">
             <div className="flex justify-between text-[#737373]">
               <span>Subtotal</span>
-              <span className="text-[#171717] font-medium">{formatPrice(cartSubtotal)}</span>
+              <span className="tabular-nums">{formatPrice(subtotal)}</span>
             </div>
-            {couponDiscount > 0 && (
-              <div className="flex justify-between text-[#16A34A]">
+            {discount > 0 && (
+              <div className="flex justify-between text-[#16A34A] font-semibold">
                 <span>Discount (TRX15)</span>
-                <span className="font-semibold">-{formatPrice(couponDiscount)}</span>
+                <span className="tabular-nums">-{formatPrice(discount)}</span>
               </div>
             )}
             <div className="flex justify-between text-[#737373]">
-              <span>Shipping estimate</span>
-              <span className="text-[#171717] font-medium">
-                {shippingFee === 0 ? 'Free' : formatPrice(shippingFee)}
+              <span>Estimated Shipping</span>
+              <span className="tabular-nums">
+                {shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}
               </span>
             </div>
-            <div className="pt-2.5 border-t border-[#EEEEEE] flex justify-between text-[15px] font-bold">
+            <div className="pt-2 border-t border-[#EEEEEE] flex justify-between text-[15px] font-extrabold">
               <span>Total</span>
-              <span>{formatPrice(grandTotal)}</span>
+              <span className="tabular-nums">{formatPrice(grandTotal)}</span>
             </div>
           </div>
         </>
@@ -1705,7 +1913,7 @@ export default function App() {
   );
 
   const renderCheckout = () => (
-    <div className="px-4 py-4 space-y-5 animate-page pb-6">
+    <div className="px-4 py-4 space-y-5 animate-page pb-8">
       <h1 className="text-[22px] font-bold tracking-[-0.03em]">Checkout</h1>
 
       {/* Address */}
@@ -1714,79 +1922,118 @@ export default function App() {
           <h2 className="text-[14px] font-bold">Shipping Address</h2>
           <button
             type="button"
-            onClick={() => showToast('New address modal coming soon')}
-            className="text-[12px] font-semibold text-[#737373] underline"
+            onClick={() => setShowAddAddress((v) => !v)}
+            className="text-[12px] font-semibold text-[#171717] underline"
           >
-            + Add new
+            {showAddAddress ? 'Cancel' : '+ Add new'}
           </button>
         </div>
-        {addresses.map((addr) => (
-          <button
-            key={addr.id}
-            type="button"
-            onClick={() => setSelectedAddressId(addr.id)}
-            className={`w-full text-left p-3.5 rounded-[18px] border transition-colors flex items-start gap-3 ${
-              selectedAddressId === addr.id
-                ? 'bg-white border-[#171717]'
-                : 'bg-white border-[#EEEEEE]'
-            }`}
-          >
-            <div
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0 ${
-                selectedAddressId === addr.id ? 'border-[#171717]' : 'border-[#D4D4D4]'
+
+        {checkoutError && (
+          <p className="text-[12px] font-semibold text-[#EF4444] bg-[#FEE2E2] px-3 py-2 rounded-[12px]">
+            {checkoutError}
+          </p>
+        )}
+
+        {showAddAddress && (
+          <div className="bg-white rounded-[18px] border border-[#171717]/20 p-3.5 space-y-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={newAddress.label}
+                onChange={(e) => setNewAddress((a) => ({ ...a, label: e.target.value }))}
+                placeholder="Label (e.g. Home)"
+                className="bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
+              />
+              <input
+                type="text"
+                value={newAddress.name}
+                onChange={(e) => setNewAddress((a) => ({ ...a, name: e.target.value }))}
+                placeholder="Recipient name"
+                className="bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
+              />
+            </div>
+            <input
+              type="text"
+              value={newAddress.street}
+              onChange={(e) => setNewAddress((a) => ({ ...a, street: e.target.value }))}
+              placeholder="Street address"
+              className="w-full bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
+            />
+            <input
+              type="text"
+              value={newAddress.city}
+              onChange={(e) => setNewAddress((a) => ({ ...a, city: e.target.value }))}
+              placeholder="City, Postal Code (e.g. Kuala Lumpur 50088)"
+              className="w-full bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!newAddress.street.trim() || !newAddress.city.trim()) {
+                  showToast('Please enter street and city', 'danger');
+                  return;
+                }
+                const created = { id: `addr-${Date.now()}`, ...newAddress, isDefault: false };
+                setAddresses((prev) => [...prev, created]);
+                setSelectedAddressId(created.id);
+                setShowAddAddress(false);
+                setCheckoutError('');
+                showToast('Address added');
+              }}
+              className="w-full h-10 rounded-[12px] bg-[#171717] text-[#D9FF43] text-[13px] font-bold"
+            >
+              Save Address
+            </button>
+          </div>
+        )}
+
+        {addresses.map((addr) => {
+          const active = addr.id === selectedAddressId;
+          return (
+            <button
+              key={addr.id}
+              type="button"
+              onClick={() => setSelectedAddressId(addr.id)}
+              className={`w-full text-left p-3.5 rounded-[16px] border ${
+                active ? 'bg-white border-[#171717]' : 'bg-white border-[#EEEEEE]'
               }`}
             >
-              {selectedAddressId === addr.id && (
-                <span className="w-2.5 h-2.5 rounded-full bg-[#171717]" />
-              )}
-            </div>
-            <div className="text-[13px]">
-              <p className="font-bold text-[#171717]">
-                {addr.label} · {addr.name}
-              </p>
-              <p className="text-[#737373] mt-0.5">{addr.street}</p>
-              <p className="text-[#737373]">{addr.city}</p>
-            </div>
-          </button>
-        ))}
+              <div className="flex items-center justify-between">
+                <span className="text-[13.5px] font-bold">
+                  {addr.label} · {addr.name}
+                </span>
+                {active && <CheckCircle2 className="w-4 h-4 text-[#171717]" />}
+              </div>
+              <p className="text-[12.5px] text-[#737373] mt-0.5">{addr.street}</p>
+              <p className="text-[12px] text-[#737373]">{addr.city}</p>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Delivery */}
-      <div className="space-y-2.5">
+      {/* Delivery Method */}
+      <div className="space-y-2">
         <h2 className="text-[14px] font-bold">Delivery Method</h2>
         <div className="grid grid-cols-2 gap-2.5">
           {[
-            { id: 'express', label: 'Express', sub: '1-2 business days', price: 'RM 12' },
-            {
-              id: 'standard',
-              label: 'Standard',
-              sub: '3-5 business days',
-              price: cartSubtotal >= 150 ? 'Free' : 'RM 8',
-            },
+            { id: 'express', label: 'Express', sub: '1–2 days' },
+            { id: 'standard', label: 'Standard', sub: '3–5 days · Free' },
           ].map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setDeliveryMethod(m.id)}
-              className={`p-3 rounded-[16px] border text-left transition-colors ${
+              className={`p-3 rounded-[16px] border text-left ${
                 deliveryMethod === m.id
                   ? 'bg-[#171717] text-white border-[#171717]'
                   : 'bg-white text-[#171717] border-[#EEEEEE]'
               }`}
             >
-              <div className="flex justify-between items-center">
-                <span className="text-[13px] font-bold">{m.label}</span>
-                <span
-                  className={`text-[12px] font-semibold ${
-                    deliveryMethod === m.id ? 'text-[#D9FF43]' : 'text-[#171717]'
-                  }`}
-                >
-                  {m.price}
-                </span>
-              </div>
+              <p className="text-[13.5px] font-bold">{m.label}</p>
               <p
-                className={`text-[11px] mt-1 ${
-                  deliveryMethod === m.id ? 'text-white/70' : 'text-[#737373]'
+                className={`text-[11.5px] ${
+                  deliveryMethod === m.id ? 'text-[#D9FF43]' : 'text-[#737373]'
                 }`}
               >
                 {m.sub}
@@ -1796,131 +2043,122 @@ export default function App() {
         </div>
       </div>
 
-      {/* Payment */}
-      <div className="space-y-2.5">
+      {/* Payment Method */}
+      <div className="space-y-2">
         <h2 className="text-[14px] font-bold">Payment Method</h2>
-        <div className="bg-white rounded-[18px] border border-[#EEEEEE] divide-y divide-[#F3F3F1] overflow-hidden">
+        <div className="space-y-2">
           {[
-            { id: 'apple-pay', label: 'Apple Pay' },
-            { id: 'card', label: 'Credit Card (•••• 4242)' },
-            { id: 'bank', label: 'Instant Bank Transfer' },
+            { id: 'apple-pay', label: 'Apple Pay', sub: 'Instant biometric checkout' },
+            { id: 'fpx', label: 'FPX Online Banking', sub: 'Maybank, CIMB, RHB, Public Bank' },
+            { id: 'card', label: 'Credit / Debit Card', sub: 'Visa or Mastercard' },
           ].map((pm) => (
             <button
               key={pm.id}
               type="button"
               onClick={() => setPaymentMethod(pm.id)}
-              className="w-full px-4 py-3.5 flex items-center justify-between text-[13.5px] font-medium"
+              className={`w-full p-3.5 rounded-[16px] border flex items-center justify-between text-left ${
+                paymentMethod === pm.id ? 'bg-white border-[#171717]' : 'bg-white border-[#EEEEEE]'
+              }`}
             >
-              <span>{pm.label}</span>
-              <div
-                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+              <div>
+                <p className="text-[13.5px] font-bold">{pm.label}</p>
+                <p className="text-[11.5px] text-[#737373]">{pm.sub}</p>
+              </div>
+              <span
+                className={`w-4 h-4 rounded-full border-4 ${
                   paymentMethod === pm.id ? 'border-[#171717]' : 'border-[#D4D4D4]'
                 }`}
-              >
-                {paymentMethod === pm.id && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#171717]" />
-                )}
-              </div>
+              />
             </button>
           ))}
         </div>
       </div>
 
-      {/* Summary */}
-      <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2.5 text-[13.5px]">
-        <h2 className="text-[14px] font-bold mb-1">
-          Order Summary ({selectedCartItems.length})
-        </h2>
-        {selectedCartItems.map((item) => (
-          <div key={item.key} className="flex justify-between text-[#737373]">
-            <span className="truncate pr-3">
-              {item.quantity}x {item.name}
-            </span>
-            <span className="text-[#171717] font-medium shrink-0">
-              {formatPrice(item.price * item.quantity)}
-            </span>
+      {/* Order Summary */}
+      <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2 text-[13px]">
+        <p className="text-[13.5px] font-bold mb-1">Order Summary ({selectedCartItems.length})</p>
+        <div className="flex justify-between text-[#737373]">
+          <span>Subtotal</span>
+          <span className="tabular-nums">{formatPrice(subtotal)}</span>
+        </div>
+        {discount > 0 && (
+          <div className="flex justify-between text-[#16A34A] font-semibold">
+            <span>Discount</span>
+            <span className="tabular-nums">-{formatPrice(discount)}</span>
           </div>
-        ))}
-        <div className="pt-2.5 border-t border-[#EEEEEE] space-y-1.5">
-          <div className="flex justify-between text-[#737373]">
-            <span>Shipping</span>
-            <span>{shippingFee === 0 ? 'Free' : formatPrice(shippingFee)}</span>
-          </div>
-          {couponDiscount > 0 && (
-            <div className="flex justify-between text-[#16A34A]">
-              <span>Promo (TRX15)</span>
-              <span>-{formatPrice(couponDiscount)}</span>
-            </div>
-          )}
-          <div className="flex justify-between text-[15px] font-bold text-[#171717] pt-1">
-            <span>Total Payment</span>
-            <span>{formatPrice(grandTotal)}</span>
-          </div>
+        )}
+        <div className="flex justify-between text-[#737373]">
+          <span>Shipping</span>
+          <span className="tabular-nums">
+            {shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}
+          </span>
+        </div>
+        <div className="pt-2 border-t border-[#EEEEEE] flex justify-between text-[15px] font-extrabold">
+          <span>Total Payment</span>
+          <span className="tabular-nums">{formatPrice(grandTotal)}</span>
         </div>
       </div>
     </div>
   );
 
+  const activeOrder = useMemo(
+    () => orders.find((o) => o.id === currentNav.params?.orderId) || orders[0] || INITIAL_ORDER,
+    [orders, currentNav.params]
+  );
+
   const renderOrderDetail = () => {
     const order = activeOrder;
     const steps = ['Processing', 'Shipped', 'Delivered'];
-    const currentStepIdx = steps.indexOf(order.status);
+    const currentStepIdx = Math.max(0, steps.indexOf(order.status));
 
     return (
       <div className="px-4 py-5 space-y-5 animate-page pb-6">
-        <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-5 text-center space-y-2">
-          <div className="w-12 h-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-7 h-7" />
+        {orders.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {orders.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => navigate('orderDetail', { orderId: o.id })}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold border ${
+                  o.id === order.id
+                    ? 'bg-[#171717] text-[#D9FF43] border-[#171717]'
+                    : 'bg-white text-[#171717] border-[#EEEEEE]'
+                }`}
+              >
+                #{o.id}
+              </button>
+            ))}
           </div>
-          <h1 className="text-[20px] font-bold">Order Confirmed</h1>
-          <p className="text-[13px] text-[#737373]">
-            Order #{order.id} · {order.date}
+        )}
+
+        <div className="bg-white rounded-[22px] border border-[#EEEEEE] p-5 text-center space-y-2">
+          <div className="w-12 h-12 rounded-full bg-[#D9FF43] text-[#171717] mx-auto flex items-center justify-center">
+            <Check className="w-6 h-6 stroke-[2.5]" />
+          </div>
+          <h1 className="text-[19px] font-bold">Order {order.status}</h1>
+          <p className="text-[12.5px] text-[#737373]">
+            #{order.id} · Placed {order.date}
           </p>
-          <Badge variant="accent" className="mt-1">
-            {order.status}
-          </Badge>
         </div>
 
         {/* Timeline */}
-        <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-4 space-y-4">
-          <h2 className="text-[14px] font-bold">Tracking Status</h2>
-          <div className="space-y-4">
+        <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4">
+          <div className="grid grid-cols-3 gap-2 text-center">
             {steps.map((step, idx) => {
               const done = idx <= currentStepIdx;
               return (
-                <div key={step} className="flex items-start gap-3">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                        done ? 'bg-[#171717] text-[#D9FF43]' : 'bg-[#F3F3F1] text-[#A3A3A3]'
-                      }`}
-                    >
-                      {done ? <Check className="w-3.5 h-3.5" /> : idx + 1}
-                    </div>
-                    {idx < steps.length - 1 && (
-                      <div
-                        className={`w-0.5 h-6 mt-1 ${
-                          idx < currentStepIdx ? 'bg-[#171717]' : 'bg-[#EEEEEE]'
-                        }`}
-                      />
-                    )}
-                  </div>
-                  <div className="-mt-0.5">
-                    <p
-                      className={`text-[13.5px] font-semibold ${
-                        done ? 'text-[#171717]' : 'text-[#A3A3A3]'
-                      }`}
-                    >
-                      {step}
-                    </p>
-                    <p className="text-[11.5px] text-[#737373]">
-                      {step === 'Processing'
-                        ? 'Order verified & packed'
-                        : step === 'Shipped'
-                        ? 'In transit with courier'
-                        : 'Pending delivery'}
-                    </p>
-                  </div>
+                <div key={step} className="space-y-1.5">
+                  <div
+                    className={`h-1.5 rounded-full ${done ? 'bg-[#171717]' : 'bg-[#EEEEEE]'}`}
+                  />
+                  <p
+                    className={`text-[11.5px] ${
+                      done ? 'font-bold text-[#171717]' : 'text-[#A3A3A3]'
+                    }`}
+                  >
+                    {step}
+                  </p>
                 </div>
               );
             })}
@@ -1928,10 +2166,10 @@ export default function App() {
         </div>
 
         {/* Items */}
-        <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-4 space-y-3">
-          <h2 className="text-[14px] font-bold">Purchased Items</h2>
-          {order.items.map((item, i) => (
-            <div key={i} className="flex items-center gap-3">
+        <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-3">
+          <p className="text-[13.5px] font-bold">Purchased Items</p>
+          {order.items.map((item, idx) => (
+            <div key={`${item.productId}-${idx}`} className="flex items-center gap-3">
               <img
                 src={item.image}
                 alt={item.name}
@@ -1939,142 +2177,273 @@ export default function App() {
               />
               <div className="flex-1 min-w-0">
                 <p className="text-[13.5px] font-semibold truncate">{item.name}</p>
-                <p className="text-[12px] text-[#737373]">
-                  Qty {item.quantity} · Size {item.size}
+                <p className="text-[11.5px] text-[#737373]">
+                  {item.color} · {item.size} · x{item.qty}
                 </p>
               </div>
-              <span className="text-[14px] font-bold">
-                {formatPrice(item.price * item.quantity)}
+              <span className="text-[13px] font-bold tabular-nums">
+                {formatPrice(item.price * item.qty)}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Details */}
-        <div className="bg-white rounded-[20px] border border-[#EEEEEE] p-4 space-y-2 text-[13px]">
-          <div className="flex justify-between">
-            <span className="text-[#737373]">Shipping to</span>
-            <span className="font-medium text-right">{order.address.city}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#737373]">Payment</span>
-            <span className="font-medium">{order.paymentMethod}</span>
-          </div>
-          <div className="flex justify-between pt-2 border-t border-[#EEEEEE] text-[15px] font-bold">
+        {/* Shipping & Payment */}
+        <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2 text-[13px]">
+          <p className="font-bold">Delivery & Payment</p>
+          <p className="text-[#737373]">
+            {order.address?.name} · {order.address?.street}, {order.address?.city}
+          </p>
+          <p className="text-[#737373]">
+            {order.deliveryMethod} · {order.paymentMethod}
+          </p>
+          <div className="pt-2 border-t border-[#EEEEEE] flex justify-between text-[15px] font-extrabold">
             <span>Total Paid</span>
-            <span>{formatPrice(order.total)}</span>
+            <span className="tabular-nums">{formatPrice(order.total)}</span>
           </div>
         </div>
       </div>
     );
   };
 
-  // ==========================================================================
-  // RENDER UNIFIED APP LAYOUT
-  // ==========================================================================
+  // BottomAction per standalone page
+  const renderBottomAction = () => {
+    if (currentRoute === 'product') {
+      return (
+        <BottomAction>
+          <div className="flex items-center gap-3">
+            <div className="shrink-0">
+              <p className="text-[10.5px] text-[#737373] font-medium">Price</p>
+              <p className="text-[16px] font-extrabold tabular-nums">
+                {formatPrice(activeProduct.price * detailQty)}
+              </p>
+            </div>
+            <PrimaryButton
+              onClick={() =>
+                addToCart(
+                  activeProduct,
+                  selectedColor || activeProduct.colors[0]?.name,
+                  selectedSize || activeProduct.sizes[0],
+                  detailQty
+                )
+              }
+            >
+              Add to Cart
+            </PrimaryButton>
+          </div>
+        </BottomAction>
+      );
+    }
+    if (currentRoute === 'cart' && cart.length > 0) {
+      return (
+        <BottomAction>
+          <PrimaryButton
+            disabled={selectedCartItems.length === 0}
+            onClick={() => navigate('checkout')}
+          >
+            Checkout · {formatPrice(grandTotal)}
+          </PrimaryButton>
+        </BottomAction>
+      );
+    }
+    if (currentRoute === 'checkout') {
+      return (
+        <BottomAction>
+          <PrimaryButton
+            disabled={selectedCartItems.length === 0 || isPlacingOrder}
+            onClick={handlePlaceOrder}
+          >
+            {isPlacingOrder ? 'Placing Order...' : `Place Order · ${formatPrice(grandTotal)}`}
+          </PrimaryButton>
+        </BottomAction>
+      );
+    }
+    if (currentRoute === 'orderDetail') {
+      return (
+        <BottomAction>
+          <PrimaryButton
+            onClick={() => {
+              const first = activeOrder.items[0];
+              const prod = PRODUCTS.find((p) => p.id === first?.productId) || PRODUCTS[0];
+              addToCart(prod, first?.color, first?.size, first?.qty || 1);
+              navigate('cart');
+            }}
+          >
+            Buy Again
+          </PrimaryButton>
+        </BottomAction>
+      );
+    }
+    return null;
+  };
+
   return (
     <>
       <GlobalStyles />
-      <div style={{ height: '100dvh', width: '100%', display: 'flex', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#E5E5E4' }}>
-      <div className="app-shell">
-        <Header
-          isStandalone={isStandalone}
-          onBack={goBack}
-          onGoHome={() => navigate('home')}
-          onOpenNotifications={() => navigate('notifications')}
-          onOpenCart={() => navigate('cart')}
-          unreadCount={unreadCount}
-          cartCount={cartCount}
-        />
-
-        <main ref={scrollRef} className="main-content">
-          {route.page === 'home' && renderHome()}
-          {route.page === 'shop' && renderShop()}
-          {route.page === 'profile' && renderProfile()}
-          {route.page === 'notifications' && renderNotifications()}
-          {route.page === 'product' && renderProductDetail()}
-          {route.page === 'cart' && renderCart()}
-          {route.page === 'checkout' && renderCheckout()}
-          {route.page === 'orderDetail' && renderOrderDetail()}
-        </main>
-
-        {/* Main Pages Bottom Navigation */}
-        {['home', 'shop', 'profile'].includes(route.page) && (
-          <BottomNavigation currentPage={route.page} onNavigate={(p) => navigate(p)} />
-        )}
-
-        {/* Standalone Bottom Actions */}
-        {route.page === 'product' && (
-          <BottomAction>
-            <div className="flex items-center gap-3">
-              <div className="shrink-0">
-                <p className="text-[11px] font-medium text-[#737373]">Total</p>
-                <p className="text-[19px] font-bold leading-tight">
-                  {formatPrice(activeProduct.price * detailQty)}
-                </p>
-              </div>
-              <PrimaryButton
-                onClick={() => addToCart(activeProduct, detailQty, selectedColor, selectedSize)}
-              >
-                <ShoppingBag className="w-4 h-4" /> Add to Cart
-              </PrimaryButton>
-            </div>
-          </BottomAction>
-        )}
-
-        {route.page === 'cart' && cart.length > 0 && (
-          <BottomAction>
-            <div className="flex items-center justify-between mb-2.5 px-1">
-              <span className="text-[13px] font-medium text-[#737373]">
-                {selectedCartItems.length} item(s) selected
-              </span>
-              <span className="text-[18px] font-bold">{formatPrice(grandTotal)}</span>
-            </div>
-            <PrimaryButton
-              disabled={selectedCartItems.length === 0}
-              onClick={() => navigate('checkout')}
-            >
-              Proceed to Checkout
-            </PrimaryButton>
-          </BottomAction>
-        )}
-
-        {route.page === 'checkout' && (
-          <BottomAction>
-            <div className="flex items-center justify-between mb-2.5 px-1">
-              <span className="text-[13px] font-medium text-[#737373]">Total Payment</span>
-              <span className="text-[18px] font-bold">{formatPrice(grandTotal)}</span>
-            </div>
-            <PrimaryButton disabled={isPlacingOrder} onClick={handlePlaceOrder}>
-              {isPlacingOrder ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" /> Processing...
-                </>
-              ) : (
-                `Place Order · ${formatPrice(grandTotal)}`
-              )}
-            </PrimaryButton>
-          </BottomAction>
-        )}
-
-        {route.page === 'orderDetail' && (
-          <BottomAction>
-            <PrimaryButton onClick={() => navigate('home')}>Continue Shopping</PrimaryButton>
-          </BottomAction>
-        )}
-
-        {/* Toast Notification */}
-        {toast && (
-          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap animate-pop bg-[#171717] text-white">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                toast.type === 'danger' ? 'bg-[#EF4444]' : 'bg-[#D9FF43]'
-              }`}
+      <div className="h-[100dvh] w-full flex justify-center overflow-hidden bg-[#ECECE9]">
+        <div className="AppLayout flex flex-col w-full max-w-[500px] h-full min-h-0 relative mx-auto overflow-hidden bg-[#F8F8F7] shadow-[0_24px_80px_rgba(0,0,0,0.08)]">
+          {/* Header */}
+          {isStandalone ? (
+            <StandaloneHeader
+              cartCount={cartCount}
+              onBack={goBack}
+              onLogoClick={() => navigate('home')}
+              onOpenCart={() => navigate('cart')}
             />
-            {toast.message}
-          </div>
-        )}
-      </div>
+          ) : (
+            <MainHeader
+              unreadCount={unreadCount}
+              cartCount={cartCount}
+              onLogoClick={() => navigate('home')}
+              onOpenNotifications={() => navigate('notifications')}
+              onOpenCart={() => navigate('cart')}
+            />
+          )}
+
+          {/* MainContent */}
+          <main
+            ref={mainRef}
+            className="MainContent flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain no-scrollbar"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {currentRoute === 'home' && renderHome()}
+            {currentRoute === 'shop' && renderShop()}
+            {currentRoute === 'profile' && renderProfile()}
+            {currentRoute === 'notifications' && renderNotifications()}
+            {currentRoute === 'product' && renderProductDetail()}
+            {currentRoute === 'cart' && renderCart()}
+            {currentRoute === 'checkout' && renderCheckout()}
+            {currentRoute === 'orderDetail' && renderOrderDetail()}
+          </main>
+
+          {/* Bottom Navigation or Bottom Action */}
+          {!isStandalone ? (
+            <BottomNavigation currentRoute={currentRoute} onNavigate={(r) => navigate(r)} />
+          ) : (
+            renderBottomAction()
+          )}
+
+          {/* Toast Notification */}
+          {toast && (
+            <div className="animate-pop absolute bottom-24 left-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap bg-[#171717] text-white">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  toast.type === 'danger' ? 'bg-[#EF4444]' : 'bg-[#D9FF43]'
+                }`}
+              />
+              {toast.message}
+            </div>
+          )}
+
+          {/* Profile Sheets (Wishlist / Edit / Addresses) */}
+          {profileModal && (
+            <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-end">
+              <div className="w-full bg-white rounded-t-[24px] p-5 space-y-4 max-h-[75%] overflow-y-auto animate-page">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[17px] font-bold capitalize">
+                    {profileModal === 'edit' ? 'Edit Profile' : profileModal}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setProfileModal(null)}
+                    className="w-8 h-8 rounded-full bg-[#F8F8F7] flex items-center justify-center"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {profileModal === 'edit' && (
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={editForm.name}
+                      onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                      placeholder="Full name"
+                      className="w-full h-11 px-3.5 rounded-[14px] bg-[#F8F8F7] border border-[#EEEEEE] text-[14px]"
+                    />
+                    <input
+                      type="email"
+                      value={editForm.email}
+                      onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
+                      placeholder="Email address"
+                      className="w-full h-11 px-3.5 rounded-[14px] bg-[#F8F8F7] border border-[#EEEEEE] text-[14px]"
+                    />
+                    <PrimaryButton
+                      onClick={() => {
+                        setProfile({
+                          name: editForm.name.trim() || profile.name,
+                          email: editForm.email.trim() || profile.email,
+                        });
+                        setProfileModal(null);
+                        showToast('Profile updated');
+                      }}
+                    >
+                      Save Changes
+                    </PrimaryButton>
+                  </div>
+                )}
+
+                {profileModal === 'wishlist' && (
+                  <div className="space-y-2.5">
+                    {wishlist.length === 0 ? (
+                      <p className="text-[13px] text-[#737373] py-6 text-center">
+                        No saved items yet.
+                      </p>
+                    ) : (
+                      wishlist.map((id) => {
+                        const p = PRODUCTS.find((item) => item.id === id);
+                        if (!p) return null;
+                        return (
+                          <div
+                            key={id}
+                            className="flex items-center gap-3 p-2.5 rounded-[16px] border border-[#EEEEEE]"
+                          >
+                            <img
+                              src={p.images[0]}
+                              alt={p.name}
+                              className="w-14 h-14 rounded-[12px] object-cover bg-[#F4F4F2]"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[13.5px] font-semibold truncate">{p.name}</p>
+                              <p className="text-[12.5px] font-bold">{formatPrice(p.price)}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProfileModal(null);
+                                navigate('product', { productId: p.id });
+                              }}
+                              className="px-3 py-1.5 rounded-full bg-[#171717] text-white text-[12px] font-semibold"
+                            >
+                              View
+                            </button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+
+                {profileModal === 'addresses' && (
+                  <div className="space-y-2.5">
+                    {addresses.map((addr) => (
+                      <div
+                        key={addr.id}
+                        className="p-3.5 rounded-[16px] border border-[#EEEEEE] text-[13px]"
+                      >
+                        <p className="font-bold">
+                          {addr.label} · {addr.name}
+                        </p>
+                        <p className="text-[#737373] mt-0.5">{addr.street}</p>
+                        <p className="text-[#737373]">{addr.city}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
