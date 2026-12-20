@@ -3,13 +3,24 @@
     "id": "trx-online-store",
     "name": "TRX Online Store",
     "version": "1.0.0",
-    "description": "Mobile-first ecommerce storefront configuration derived from App.jsx.",
+    "description": "Full-fidelity application specification documenting the current App.jsx implementation, including UI, state, data structures, interactions, business rules, runtime behavior, integrations and known limitations.",
     "status": "prototype",
     "source": {
       "repository": "https://github.com/trxapps/app-mobile",
       "branch": "main",
-      "file": "App.jsx"
-    }
+      "file": "App.jsx",
+      "audit": {
+        "branch": "main",
+        "file": "App.jsx",
+        "sourceBlobSha": "11399148a4c249347d71eb8b1faa5466f9730cd9",
+        "appJsonBlobShaBeforeUpdate": "3e71ef38b6e9bb446ae275de09684e4f9fed7b85",
+        "sourceLineCount": 3121,
+        "auditScope": "static source inspection",
+        "auditedAt": "2026-12-20"
+      }
+    },
+    "specificationVersion": "1.1.0",
+    "specificationMode": "implementation-parity"
   },
   "platform": {
     "type": "responsive-web-app",
@@ -109,6 +120,96 @@
         "gesturestart"
       ],
       "note": "Browser and OS accessibility behavior may vary."
+    },
+    "typography": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontSource": "Google Fonts CSS import",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "fallbacks": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "SF Pro Display",
+        "sans-serif"
+      ]
+    },
+    "components": [
+      {
+        "name": "GlobalStyles",
+        "role": "Global CSS, typography, viewport and zoom guards"
+      },
+      {
+        "name": "TrxLogo",
+        "role": "Store logo"
+      },
+      {
+        "name": "Badge",
+        "role": "Status and promotional labels"
+      },
+      {
+        "name": "PrimaryButton",
+        "role": "Primary action"
+      },
+      {
+        "name": "SecondaryButton",
+        "role": "Secondary action"
+      },
+      {
+        "name": "SectionHeader",
+        "role": "Section title and optional action"
+      },
+      {
+        "name": "SearchBar",
+        "role": "Product search input"
+      },
+      {
+        "name": "QuantitySelector",
+        "role": "Quantity increment and decrement"
+      },
+      {
+        "name": "ProductCard",
+        "role": "Product image, pricing, discount and wishlist entry"
+      },
+      {
+        "name": "MainHeader",
+        "role": "Main route header with logo, notifications and cart"
+      },
+      {
+        "name": "StandaloneHeader",
+        "role": "Standalone route header with back, logo and cart"
+      },
+      {
+        "name": "BottomNavigation",
+        "role": "Main route navigation"
+      },
+      {
+        "name": "Icon",
+        "role": "Icon wrapper"
+      },
+      {
+        "name": "BottomAction",
+        "role": "In-flow bottom page action container"
+      }
+    ],
+    "interactionStates": {
+      "activePress": true,
+      "focus": true,
+      "loading": "checkout placing-order state",
+      "emptyStates": true,
+      "errorStates": true,
+      "toastFeedback": true
+    },
+    "responsive": {
+      "primaryMaxWidth": "500px",
+      "viewportHeight": "100dvh",
+      "mobileFirst": true,
+      "scrollBehavior": "MainContent owns vertical scrolling",
+      "overscrollBehavior": "contain"
     }
   },
   "navigation": {
@@ -170,7 +271,35 @@
           "addressId"
         ]
       }
-    ]
+    ],
+    "navigationBehavior": {
+      "implementation": "React state stack",
+      "mainRoutes": [
+        "home",
+        "shop",
+        "profile",
+        "notifications"
+      ],
+      "standaloneRoutes": [
+        "product",
+        "cart",
+        "checkout",
+        "orderDetail",
+        "addressForm"
+      ],
+      "backBehavior": "goBack returns to previous navigation stack entry",
+      "routeParams": {
+        "product": {
+          "productId": "string"
+        },
+        "orderDetail": {
+          "orderId": "string"
+        },
+        "addressForm": {
+          "addressId": "optional string"
+        }
+      }
+    }
   },
   "features": {
     "home": {
@@ -182,7 +311,23 @@
         "newArrivals",
         "recommendedProducts"
       ],
-      "heroAutoAdvanceMilliseconds": 4500
+      "heroAutoAdvanceMilliseconds": 4500,
+      "heroSlides": 3,
+      "heroSlideFields": [
+        "tag",
+        "title",
+        "subtitle",
+        "cta",
+        "category",
+        "image"
+      ],
+      "sectionsBehavior": {
+        "greeting": "profile-aware greeting",
+        "heroCarousel": "auto-advancing hero banners",
+        "flashSale": "countdown and flash-sale product subset",
+        "newArrivals": "new product subset",
+        "recommendedProducts": "best-seller/recommended product subset"
+      }
     },
     "shop": {
       "enabled": true,
@@ -200,7 +345,20 @@
         "price-asc",
         "price-desc",
         "rating"
-      ]
+      ],
+      "productGrid": "two-column",
+      "filtering": {
+        "category": true,
+        "search": true,
+        "sorting": true
+      },
+      "sortOptions": [
+        "featured",
+        "price-asc",
+        "price-desc",
+        "rating"
+      ],
+      "emptyState": true
     },
     "productDetail": {
       "enabled": true,
@@ -208,65 +366,183 @@
       "colorSelection": true,
       "sizeSelection": true,
       "quantitySelection": true,
-      "reviews": true,
+      "reviews": {
+        "enabled": true,
+        "display": true,
+        "submission": true,
+        "fields": [
+          "author",
+          "rating",
+          "comment",
+          "date"
+        ],
+        "persistence": "React component state only"
+      },
       "addToCart": true,
-      "buyNow": true
+      "buyNow": "adds selected variant to cart then navigates to checkout",
+      "imageGallery": "image selection and active image index",
+      "variantPicker": "color and size selection in product page and variant bottom sheet",
+      "quantity": "quantity selector",
+      "wishlistToggle": true
     },
     "cart": {
       "enabled": true,
       "quantityUpdate": true,
       "itemSelection": true,
-      "removeItem": true
+      "removeItem": true,
+      "selectedItemsOnly": true,
+      "subtotalCalculation": "sum(selected item price × quantity)",
+      "emptyState": true,
+      "checkoutDisabledWhenNoSelectedItems": true
     },
     "wishlist": {
       "enabled": true,
       "storage": "localStorage",
-      "entryPoint": "profile"
+      "entryPoint": "profile modal",
+      "toggleFromProductCard": true,
+      "toggleFromProductDetail": true
     },
     "checkout": {
       "enabled": true,
-      "shippingAddress": true,
+      "shippingAddress": {
+        "selectSavedAddress": true,
+        "addAddressRoute": true,
+        "requiredFields": [
+          "street",
+          "city"
+        ]
+      },
       "deliveryMethods": [
-        "express",
-        "standard"
+        {
+          "id": "express",
+          "label": "Express Courier (1–2 days)"
+        },
+        {
+          "id": "standard",
+          "label": "Standard Delivery (3–5 days)"
+        }
       ],
       "paymentMethods": [
-        "apple-pay",
-        "fpx",
-        "card"
+        {
+          "id": "apple-pay",
+          "label": "Apple Pay"
+        },
+        {
+          "id": "fpx",
+          "label": "FPX Online Banking"
+        },
+        {
+          "id": "card",
+          "label": "Card"
+        }
       ],
       "coupon": {
         "enabled": true,
         "code": "TRX15",
-        "discountPercent": 15
+        "discountPercent": 15,
+        "normalization": "trim and uppercase",
+        "invalidCodeBehavior": "show error toast"
       },
       "orderSubmission": {
         "mode": "simulated",
         "delayMilliseconds": 650,
         "paymentGatewayIntegrated": false,
-        "backendOrderPersistence": false
+        "backendOrderPersistence": false,
+        "requiredAddressValidation": [
+          "street",
+          "city"
+        ],
+        "requiresSelectedCartItems": true,
+        "duplicateSubmissionGuard": "isPlacingOrder",
+        "successEffects": [
+          "prepend order to local orders state",
+          "remove selected items from cart",
+          "clear applied coupon",
+          "clear coupon input",
+          "navigate to order detail"
+        ],
+        "orderIdFormat": "TRX-<random four-digit number>",
+        "initialStatus": "Processing"
+      },
+      "pricing": {
+        "subtotal": "selected cart items only",
+        "discount": "15% of selected-item subtotal when TRX15 is applied, rounded to integer",
+        "shipping": "Express RM 15 when subtotal is below RM 350; free express at or above RM 350; standard RM 0",
+        "grandTotal": "max(0, subtotal - discount + shipping)"
       }
     },
     "orders": {
       "enabled": true,
       "orderDetail": true,
-      "buyAgain": true,
-      "storage": "localStorage"
+      "buyAgain": "adds first order item to cart and navigates to cart",
+      "storage": "localStorage",
+      "orderFields": [
+        "id",
+        "date",
+        "status",
+        "paymentMethod",
+        "deliveryMethod",
+        "address",
+        "items",
+        "subtotal",
+        "shipping",
+        "discount",
+        "total"
+      ],
+      "persistence": "localStorage"
     },
     "notifications": {
       "enabled": true,
       "readState": true,
-      "storage": "localStorage"
+      "storage": "localStorage",
+      "unreadCount": true,
+      "notificationTypes": [
+        "order",
+        "promo",
+        "payment"
+      ],
+      "persistence": "localStorage"
     },
     "profile": {
       "enabled": true,
       "editProfile": true,
       "manageAddresses": true,
-      "storage": "localStorage"
+      "storage": "localStorage",
+      "sections": [
+        "profile summary",
+        "My Orders",
+        "Wishlist",
+        "Shipping Addresses",
+        "Payment Methods",
+        "Settings",
+        "Help Center"
+      ],
+      "editProfileFields": [
+        "name",
+        "email"
+      ],
+      "addressManagement": {
+        "create": true,
+        "edit": true,
+        "selectDefaultOnFirstAddress": true,
+        "fields": [
+          "label",
+          "name",
+          "phone",
+          "street",
+          "city",
+          "isDefault"
+        ]
+      },
+      "placeholderActions": [
+        "Payment Methods displays toast feedback",
+        "Settings navigates to notifications",
+        "Help Center displays toast feedback"
+      ]
     }
   },
   "catalog": {
-    "source": "in-memory mock data",
+    "source": "in-memory CATALOG_PRODUCTS assembled from normalized SAMPLE_API_RESPONSE rows and local PRODUCTS mock array",
     "apiSamplePresent": true,
     "supabaseCatalogConnected": false,
     "groupingField": "item_group_id",
@@ -279,7 +555,88 @@
       "image_link",
       "additional_image_link"
     ],
-    "mockProducts": true
+    "mockProducts": true,
+    "sampleApi": {
+      "present": true,
+      "responseShape": {
+        "success": "boolean",
+        "data": "merchant feed rows"
+      },
+      "normalizer": "normalizeApiProducts",
+      "grouping": "Map keyed by item_group_id with fallback to row id",
+      "variantAggregation": [
+        "minimum effective price using sale_price ?? price",
+        "maximum original price",
+        "unique image_link and additional_image_link",
+        "unique colors with COLOR_SWATCH_MAP fallback",
+        "unique sizes"
+      ],
+      "htmlDescriptionHandling": "stripHtml",
+      "mockProductCount": 8,
+      "apiProductGroupCount": 1,
+      "combinedCatalog": true,
+      "apiSampleProduct": "Apple iPad mini (A20 Pro) – 2026"
+    },
+    "mockProductCount": 8,
+    "mockProductIds": [
+      "trx-snk-01",
+      "trx-fsh-02",
+      "trx-elc-03",
+      "trx-acc-04",
+      "trx-elc-05",
+      "trx-fsh-06",
+      "trx-acc-07",
+      "trx-lif-08"
+    ],
+    "categories": [
+      "All",
+      "Sneakers",
+      "Fashion",
+      "Electronics",
+      "Accessories",
+      "Lifestyle"
+    ],
+    "productFields": [
+      "id",
+      "name",
+      "brand",
+      "category",
+      "price",
+      "originalPrice",
+      "rating",
+      "reviewCount",
+      "likes",
+      "isFlashSale",
+      "stockClaimed",
+      "isBestSeller",
+      "isNew",
+      "description",
+      "images",
+      "colors",
+      "sizes",
+      "specs"
+    ],
+    "sampleFeedFields": [
+      "title",
+      "description",
+      "brand",
+      "item_group_id",
+      "availability",
+      "condition",
+      "link",
+      "google_product_category",
+      "product_type",
+      "rich_text_description",
+      "custom_label_0",
+      "id",
+      "size",
+      "color",
+      "price",
+      "sale_price",
+      "image_link",
+      "additional_image_link",
+      "quantity_to_sell_on_facebook"
+    ]
   },
   "storage": {
     "provider": "browser-localStorage",
@@ -326,15 +683,28 @@
       "enabled": true,
       "initialSeconds": 10039,
       "resetSeconds": 10800,
-      "tickIntervalMilliseconds": 1000
+      "tickIntervalMilliseconds": 1000,
+      "resetBehavior": "when countdown reaches zero, reset to 3 hours"
     },
     "toast": {
       "enabled": true,
-      "durationMilliseconds": 2400
+      "durationMilliseconds": 2400,
+      "types": [
+        "success",
+        "danger"
+      ],
+      "implementation": "window timeout"
     },
     "heroCarousel": {
       "enabled": true,
-      "intervalMilliseconds": 4500
+      "slideCount": 3,
+      "intervalMilliseconds": 4500,
+      "behavior": "cycles through HERO_SLIDES"
+    },
+    "checkoutSimulation": {
+      "enabled": true,
+      "delayMilliseconds": 650,
+      "implementation": "setTimeout; no network request"
     }
   },
   "qualityAndLimitations": {
@@ -346,7 +716,13 @@
       "Orders are stored in localStorage and are not synchronized across devices.",
       "Authentication and customer sessions are not implemented.",
       "Route paths are descriptive mappings; navigation is state-based, not URL-based.",
-      "Product variant price selection should be verified throughout the bottom-sheet and cart flow."
+      "Product variant price selection should be verified throughout the bottom-sheet and cart flow.",
+      "The catalog combines a hard-coded merchant-feed sample with eight hard-coded mock products; it is not fetched from a live API.",
+      "Product reviews are maintained in component state and are not persisted to localStorage or a backend.",
+      "Profile Payment Methods, Settings and Help Center are placeholder interactions rather than integrated services.",
+      "The initial order and notifications are demonstration data, not server-provided records.",
+      "No automated test or runtime browser verification was performed as part of this static configuration audit.",
+      "Zoom prevention can interfere with browser accessibility zoom and cannot guarantee identical behavior across every browser and operating system."
     ],
     "recommendedNextSteps": [
       "Connect catalog to the intended Supabase product source.",
@@ -354,7 +730,499 @@
       "Persist orders through a secured backend or Supabase Edge Function.",
       "Integrate payment provider callbacks and verify payment before order confirmation.",
       "Implement customer authentication and authorization.",
-      "Add automated tests for catalog, variants, cart, checkout, and order lifecycle."
+      "Add automated tests for catalog, variants, cart, checkout, and order lifecycle.",
+      "Separate production catalog data from mock/sample feed data and validate variant pricing against each selected variant.",
+      "Persist customer reviews and notification read states through an authenticated backend if required.",
+      "Replace profile placeholder actions with actual payment, settings and support workflows or label them clearly as unavailable.",
+      "Review accessibility impact of zoom prevention and retain an accessible zoom option where possible."
+    ],
+    "auditStatus": {
+      "configurationCompleteness": "expanded to document inspected App.jsx behavior",
+      "sourceParity": "static documentation parity; not generated code",
+      "productionReadiness": "not production-ready",
+      "runtimeTested": false
+    }
+  },
+  "dataModels": {
+    "product": {
+      "description": "Normalized storefront product card/detail model",
+      "fields": {
+        "id": "string",
+        "name": "string",
+        "brand": "string",
+        "category": "string",
+        "price": "number",
+        "originalPrice": "number",
+        "rating": "number",
+        "reviewCount": "number",
+        "likes": "number",
+        "isFlashSale": "boolean",
+        "stockClaimed": "number",
+        "isBestSeller": "boolean",
+        "isNew": "boolean",
+        "description": "string",
+        "images": "string[]",
+        "colors": "ColorOption[]",
+        "sizes": "string[]",
+        "specs": "string[]"
+      }
+    },
+    "colorOption": {
+      "fields": {
+        "name": "string",
+        "hex": "hex color string"
+      }
+    },
+    "variantFeedRow": {
+      "description": "Merchant feed row normalized into product variant grouping",
+      "fields": {
+        "id": "string",
+        "item_group_id": "string",
+        "title": "string",
+        "color": "string",
+        "size": "string",
+        "price": "number",
+        "sale_price": "number|null",
+        "image_link": "url",
+        "additional_image_link": "url|null",
+        "availability": "string",
+        "condition": "string"
+      }
+    },
+    "cartItem": {
+      "fields": {
+        "productId": "string",
+        "name": "string",
+        "image": "string",
+        "color": "string",
+        "size": "string",
+        "qty": "number",
+        "price": "number",
+        "selected": "boolean"
+      }
+    },
+    "review": {
+      "fields": {
+        "id": "string",
+        "author": "string",
+        "rating": "number",
+        "comment": "string",
+        "date": "string"
+      }
+    },
+    "order": {
+      "fields": {
+        "id": "string",
+        "date": "string",
+        "status": "string",
+        "paymentMethod": "string",
+        "deliveryMethod": "string",
+        "address": "Address",
+        "items": "OrderItem[]",
+        "subtotal": "number",
+        "shipping": "number",
+        "discount": "number",
+        "total": "number"
+      }
+    },
+    "orderItem": {
+      "fields": {
+        "productId": "string",
+        "name": "string",
+        "image": "string",
+        "color": "string",
+        "size": "string",
+        "qty": "number",
+        "price": "number"
+      }
+    },
+    "address": {
+      "fields": {
+        "id": "string",
+        "label": "string",
+        "name": "string",
+        "phone": "string",
+        "street": "string",
+        "city": "string",
+        "isDefault": "boolean"
+      }
+    },
+    "notification": {
+      "fields": {
+        "id": "string",
+        "type": "order|promo|payment",
+        "title": "string",
+        "body": "string",
+        "time": "string",
+        "read": "boolean"
+      }
+    },
+    "profile": {
+      "fields": {
+        "name": "string",
+        "email": "string"
+      }
+    }
+  },
+  "initialData": {
+    "mockCatalog": {
+      "count": 8,
+      "productIds": [
+        "trx-snk-01",
+        "trx-fsh-02",
+        "trx-elc-03",
+        "trx-acc-04",
+        "trx-elc-05",
+        "trx-fsh-06",
+        "trx-acc-07",
+        "trx-lif-08"
+      ]
+    },
+    "heroSlides": {
+      "count": 3,
+      "fields": [
+        "tag",
+        "title",
+        "subtitle",
+        "cta",
+        "category",
+        "image"
+      ]
+    },
+    "notifications": {
+      "count": 3,
+      "ids": [
+        "n-1",
+        "n-2",
+        "n-3"
+      ],
+      "readStates": [
+        false,
+        false,
+        true
+      ]
+    },
+    "addresses": {
+      "count": 1,
+      "ids": [
+        "addr-1"
+      ],
+      "defaultAddressId": "addr-1"
+    },
+    "orders": {
+      "count": 1,
+      "ids": [
+        "TRX-8042"
+      ],
+      "initialStatus": "Shipped",
+      "sampleTotal": 389,
+      "currency": "MYR"
+    }
+  },
+  "stateManagement": {
+    "library": "React useState/useEffect/useMemo/useRef",
+    "stateVariables": [
+      "imgFailed",
+      "navStack",
+      "cart",
+      "wishlist",
+      "notifications",
+      "orders",
+      "addresses",
+      "profile",
+      "searchQuery",
+      "selectedCategory",
+      "sortBy",
+      "selectedColor",
+      "selectedSize",
+      "detailQty",
+      "activeImageIdx",
+      "showFullDescription",
+      "reviewsByProduct",
+      "reviewAuthor",
+      "reviewComment",
+      "reviewRating",
+      "couponInput",
+      "appliedCoupon",
+      "selectedAddressId",
+      "deliveryMethod",
+      "paymentMethod",
+      "isPlacingOrder",
+      "heroIdx",
+      "profileModal",
+      "variantSheetProduct",
+      "sheetColor",
+      "sheetSize",
+      "sheetQty",
+      "editForm",
+      "showAddAddress",
+      "newAddress",
+      "checkoutError",
+      "toast",
+      "flashSeconds"
+    ],
+    "derivedState": [
+      "cartCount",
+      "unreadCount",
+      "selectedCartItems",
+      "subtotal",
+      "discount",
+      "shippingFee",
+      "grandTotal",
+      "activeProduct",
+      "activeOrder"
+    ]
+  },
+  "interactions": {
+    "navigation": [
+      "navigate(route, params)",
+      "goBack()"
+    ],
+    "catalog": [
+      "search products",
+      "select category",
+      "sort products",
+      "open product detail",
+      "advance hero slide"
+    ],
+    "product": [
+      "change gallery image",
+      "select color",
+      "select size",
+      "change quantity",
+      "open variant sheet",
+      "add to cart",
+      "buy now",
+      "toggle wishlist",
+      "submit review"
+    ],
+    "cart": [
+      "select or deselect cart item",
+      "update item quantity",
+      "remove item",
+      "navigate to checkout"
+    ],
+    "checkout": [
+      "select address",
+      "create address",
+      "select delivery method",
+      "select payment method",
+      "apply coupon",
+      "place order"
+    ],
+    "profile": [
+      "edit profile",
+      "open wishlist modal",
+      "open addresses modal",
+      "edit address",
+      "add address"
+    ],
+    "notifications": [
+      "read notification state",
+      "display unread count"
+    ],
+    "feedback": [
+      "show toast",
+      "show checkout validation error"
+    ]
+  },
+  "businessRules": {
+    "currency": {
+      "code": "MYR",
+      "symbol": "RM",
+      "locale": "en-MY",
+      "format": "2 decimal places"
+    },
+    "discount": {
+      "couponCode": "TRX15",
+      "percentage": 15,
+      "base": "selected cart item subtotal",
+      "rounding": "Math.round"
+    },
+    "shipping": {
+      "express": {
+        "feeBelowThreshold": 15,
+        "freeShippingThreshold": 350,
+        "feeAtOrAboveThreshold": 0
+      },
+      "standard": {
+        "fee": 0
+      },
+      "currency": "MYR"
+    },
+    "cart": {
+      "subtotal": "sum(price * qty) for selected cart items only",
+      "emptySelectionDisablesCheckout": true
+    },
+    "checkout": {
+      "addressRequiredFields": [
+        "street",
+        "city"
+      ],
+      "orderCannotSubmitWithoutSelectedItems": true,
+      "duplicateSubmissionGuard": "isPlacingOrder"
+    },
+    "variant": {
+      "groupBy": "item_group_id",
+      "pricePreference": "sale_price when non-null, otherwise price",
+      "productPrice": "minimum effective price across variants"
+    },
+    "order": {
+      "initialStatus": "Processing",
+      "idPattern": "TRX- plus random four-digit integer",
+      "persistence": "local state and localStorage"
+    }
+  },
+  "browserBehavior": {
+    "zoomPrevention": {
+      "enabled": true,
+      "events": [
+        "touchstart multi-touch pinch",
+        "wheel with Ctrl/Meta",
+        "gesturestart"
+      ],
+      "limitations": "Browser and OS accessibility behavior may vary"
+    },
+    "viewport": {
+      "rootHeight": "100%",
+      "appHeight": "100dvh",
+      "bodyOverflow": "hidden",
+      "mainContentOverflowY": "auto",
+      "mainContentOverflowX": "hidden",
+      "touchAction": "pan-x pan-y"
+    },
+    "imageFallback": {
+      "state": "imgFailed"
+    }
+  },
+  "integrations": {
+    "externalResources": [
+      {
+        "name": "Google Fonts",
+        "purpose": "Plus Jakarta Sans",
+        "integration": "CSS @import"
+      },
+      {
+        "name": "Unsplash",
+        "purpose": "Mock product, hero and avatar images",
+        "integration": "static image URLs"
+      },
+      {
+        "name": "Supabase Storage",
+        "purpose": "Store logo asset",
+        "integration": "public storage URL only"
+      },
+      {
+        "name": "Storefront product link",
+        "purpose": "Sample product destination",
+        "integration": "link in sample feed"
+      }
+    ],
+    "supabase": {
+      "projectUrlPresent": true,
+      "usageDetected": [
+        "public logo asset URL"
+      ],
+      "supabaseClient": false,
+      "authentication": false,
+      "databaseQueries": false,
+      "edgeFunctionCalls": false
+    },
+    "network": {
+      "fetchCallsDetected": 0,
+      "apiRequestsImplemented": false
+    },
+    "payments": {
+      "uiMethods": [
+        "Apple Pay",
+        "FPX Online Banking",
+        "Card"
+      ],
+      "providerIntegration": false,
+      "authorization": false,
+      "verification": false
+    }
+  },
+  "accessibility": {
+    "semanticElements": [
+      "header",
+      "nav",
+      "main",
+      "form",
+      "label",
+      "button"
+    ],
+    "keyboardSupport": {
+      "productCard": "Enter and Space activate product card",
+      "buttonNativeKeyboard": true
+    },
+    "imageAltText": true,
+    "formLabels": true,
+    "limitations": [
+      "Some icon-only controls rely on aria-label; audit each control during implementation QA",
+      "Zoom prevention may reduce accessibility for users who depend on browser zoom"
+    ]
+  },
+  "codeInventory": {
+    "sourceFile": "App.jsx",
+    "lineCount": 3121,
+    "reactImports": [
+      "useState",
+      "useEffect",
+      "useMemo",
+      "useRef"
+    ],
+    "externalPackages": [
+      "react",
+      "lucide-react"
+    ],
+    "customComponents": [
+      "GlobalStyles",
+      "TrxLogo",
+      "Badge",
+      "PrimaryButton",
+      "SecondaryButton",
+      "SectionHeader",
+      "SearchBar",
+      "QuantitySelector",
+      "ProductCard",
+      "MainHeader",
+      "StandaloneHeader",
+      "BottomNavigation",
+      "Icon",
+      "BottomAction"
+    ],
+    "utilityFunctions": [
+      "formatPrice",
+      "safeReadStorage",
+      "safeWriteStorage",
+      "stripHtml",
+      "normalizeApiProducts",
+      "preventPinch",
+      "preventWheelZoom",
+      "preventGesture",
+      "showToast",
+      "openVariantSheet",
+      "navigate",
+      "goBack",
+      "toggleWishlist",
+      "addToCart",
+      "updateCartQty",
+      "toggleCartSelect",
+      "applyCoupon",
+      "handlePlaceOrder",
+      "formatCountdown",
+      "renderHome",
+      "renderShop",
+      "renderProfile",
+      "renderNotifications",
+      "renderProductDetail",
+      "handleSubmitReview",
+      "renderCart",
+      "renderCheckout",
+      "renderOrderDetail",
+      "renderAddressForm",
+      "renderBottomAction"
     ]
   }
 }
