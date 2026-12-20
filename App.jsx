@@ -1144,7 +1144,9 @@ export default function App() {
     }
   };
 
-  const isStandalone = ['product', 'cart', 'checkout', 'orderDetail'].includes(currentRoute);
+  const isStandalone = ['product', 'cart', 'checkout', 'orderDetail', 'addressForm'].includes(
+    currentRoute
+  );
   const unreadCount = notifications.filter((n) => !n.read).length;
   const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
 
@@ -2325,10 +2327,19 @@ export default function App() {
           <h2 className="text-[14px] font-bold">Shipping Address</h2>
           <button
             type="button"
-            onClick={() => setShowAddAddress((v) => !v)}
-            className="text-[12px] font-semibold text-[#171717] underline"
+            onClick={() => {
+              setNewAddress({
+                label: 'Home',
+                name: profile.name,
+                phone: '+60 12-345 6789',
+                street: '',
+                city: '',
+              });
+              navigate('addressForm');
+            }}
+            className="text-[12px] font-semibold text-[#0071E3] hover:opacity-80"
           >
-            {showAddAddress ? 'Cancel' : '+ Add new'}
+            + Add new
           </button>
         </div>
 
@@ -2336,59 +2347,6 @@ export default function App() {
           <p className="text-[12px] font-semibold text-[#EF4444] bg-[#FEE2E2] px-3 py-2 rounded-[12px]">
             {checkoutError}
           </p>
-        )}
-
-        {showAddAddress && (
-          <div className="bg-white rounded-[18px] border border-[#171717]/20 p-3.5 space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={newAddress.label}
-                onChange={(e) => setNewAddress((a) => ({ ...a, label: e.target.value }))}
-                placeholder="Label (e.g. Home)"
-                className="bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
-              />
-              <input
-                type="text"
-                value={newAddress.name}
-                onChange={(e) => setNewAddress((a) => ({ ...a, name: e.target.value }))}
-                placeholder="Recipient name"
-                className="bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
-              />
-            </div>
-            <input
-              type="text"
-              value={newAddress.street}
-              onChange={(e) => setNewAddress((a) => ({ ...a, street: e.target.value }))}
-              placeholder="Street address"
-              className="w-full bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
-            />
-            <input
-              type="text"
-              value={newAddress.city}
-              onChange={(e) => setNewAddress((a) => ({ ...a, city: e.target.value }))}
-              placeholder="City, Postal Code (e.g. Kuala Lumpur 50088)"
-              className="w-full bg-[#F8F8F7] rounded-[12px] px-3 py-2 text-[13px] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (!newAddress.street.trim() || !newAddress.city.trim()) {
-                  showToast('Please enter street and city', 'danger');
-                  return;
-                }
-                const created = { id: `addr-${Date.now()}`, ...newAddress, isDefault: false };
-                setAddresses((prev) => [...prev, created]);
-                setSelectedAddressId(created.id);
-                setShowAddAddress(false);
-                setCheckoutError('');
-                showToast('Address added');
-              }}
-              className="w-full h-10 rounded-[12px] bg-[#171717] text-[#D9FF43] text-[13px] font-bold"
-            >
-              Save Address
-            </button>
-          </div>
         )}
 
         {addresses.map((addr) => {
@@ -2478,8 +2436,37 @@ export default function App() {
       </div>
 
       {/* Order Summary */}
-      <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-2 text-[13px]">
-        <p className="text-[13.5px] font-bold mb-1">Order Summary ({selectedCartItems.length})</p>
+      <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-3 text-[13px]">
+        <div className="flex items-center justify-between">
+          <p className="text-[13.5px] font-bold">Order Summary</p>
+          <span className="text-[12px] font-semibold text-[#6E6E73]">
+            {selectedCartItems.reduce((sum, i) => sum + i.qty, 0)} item
+            {selectedCartItems.reduce((sum, i) => sum + i.qty, 0) > 1 ? 's' : ''}
+          </span>
+        </div>
+
+        {/* Selected Items List */}
+        <div className="space-y-2.5 pb-2 border-b border-[#EEEEEE]">
+          {selectedCartItems.map((item) => (
+            <div key={item.key} className="flex items-center gap-3">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="w-12 h-12 rounded-[12px] object-cover bg-[#F5F5F7] shrink-0 border border-[#D2D2D7]/50"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-semibold text-[#1D1D1F] truncate">{item.name}</p>
+                <p className="text-[11.5px] text-[#6E6E73]">
+                  {item.color} · {item.size} · x{item.qty}
+                </p>
+              </div>
+              <span className="text-[13px] font-bold text-[#1D1D1F] tabular-nums shrink-0">
+                {formatPrice(item.price * item.qty)}
+              </span>
+            </div>
+          ))}
+        </div>
+
         <div className="flex justify-between text-[#737373]">
           <span>Subtotal</span>
           <span className="tabular-nums">{formatPrice(subtotal)}</span>
@@ -2609,6 +2596,94 @@ export default function App() {
     );
   };
 
+  const renderAddressForm = () => {
+    const editingId = currentNav.params?.addressId || null;
+
+    return (
+      <div className="px-4 py-4 space-y-5 animate-page pb-8">
+        <div>
+          <h1 className="text-[22px] font-bold tracking-[-0.03em] text-[#1D1D1F]">
+            {editingId ? 'Edit Address' : 'New Address'}
+          </h1>
+          <p className="text-[13px] text-[#6E6E73] mt-0.5">
+            Enter your delivery details for fast checkout.
+          </p>
+        </div>
+
+        {/* Label Preset Chips */}
+        <div className="space-y-2">
+          <p className="text-[12.5px] font-bold text-[#1D1D1F]">Address Label</p>
+          <div className="flex gap-2 flex-wrap">
+            {['Home', 'Office', 'Studio', 'Other'].map((label) => {
+              const active = newAddress.label === label;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setNewAddress((a) => ({ ...a, label }))}
+                  className={`px-4 py-2 rounded-full text-[12.5px] font-semibold border transition-colors ${
+                    active
+                      ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                      : 'bg-white text-[#1D1D1F] border-[#D2D2D7]/80'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Form Fields */}
+        <div className="bg-white rounded-[20px] border border-[#D2D2D7]/70 p-4 space-y-3.5">
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-bold text-[#6E6E73]">Recipient Name</label>
+            <input
+              type="text"
+              value={newAddress.name}
+              onChange={(e) => setNewAddress((a) => ({ ...a, name: e.target.value }))}
+              placeholder="Full name"
+              className="w-full h-11 px-3.5 rounded-[14px] bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#0071E3] text-[14px] text-[#1D1D1F] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-bold text-[#6E6E73]">Phone Number</label>
+            <input
+              type="tel"
+              value={newAddress.phone}
+              onChange={(e) => setNewAddress((a) => ({ ...a, phone: e.target.value }))}
+              placeholder="+60 12-345 6789"
+              className="w-full h-11 px-3.5 rounded-[14px] bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#0071E3] text-[14px] text-[#1D1D1F] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-bold text-[#6E6E73]">Street Address</label>
+            <textarea
+              rows={2}
+              value={newAddress.street}
+              onChange={(e) => setNewAddress((a) => ({ ...a, street: e.target.value }))}
+              placeholder="Unit, floor, building, street name"
+              className="w-full p-3.5 rounded-[14px] bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#0071E3] text-[14px] text-[#1D1D1F] focus:outline-none transition-colors resize-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-bold text-[#6E6E73]">City & Postal Code</label>
+            <input
+              type="text"
+              value={newAddress.city}
+              onChange={(e) => setNewAddress((a) => ({ ...a, city: e.target.value }))}
+              placeholder="Kuala Lumpur, 55100"
+              className="w-full h-11 px-3.5 rounded-[14px] bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#0071E3] text-[14px] text-[#1D1D1F] focus:outline-none transition-colors"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // BottomAction per standalone page
   const renderBottomAction = () => {
     if (currentRoute === 'product') {
@@ -2689,6 +2764,40 @@ export default function App() {
         </BottomAction>
       );
     }
+    if (currentRoute === 'addressForm') {
+      const editingId = currentNav.params?.addressId || null;
+      return (
+        <BottomAction>
+          <PrimaryButton
+            onClick={() => {
+              if (!newAddress.name.trim() || !newAddress.street.trim() || !newAddress.city.trim()) {
+                showToast('Please complete required address fields', 'danger');
+                return;
+              }
+              if (editingId) {
+                setAddresses((prev) =>
+                  prev.map((a) => (a.id === editingId ? { ...a, ...newAddress } : a))
+                );
+                showToast('Address updated');
+              } else {
+                const created = {
+                  id: `addr-${Date.now()}`,
+                  ...newAddress,
+                  isDefault: addresses.length === 0,
+                };
+                setAddresses((prev) => [...prev, created]);
+                setSelectedAddressId(created.id);
+                setCheckoutError('');
+                showToast('Address saved');
+              }
+              goBack();
+            }}
+          >
+            {editingId ? 'Update Address' : 'Save Address'}
+          </PrimaryButton>
+        </BottomAction>
+      );
+    }
     return null;
   };
 
@@ -2729,6 +2838,7 @@ export default function App() {
             {currentRoute === 'cart' && renderCart()}
             {currentRoute === 'checkout' && renderCheckout()}
             {currentRoute === 'orderDetail' && renderOrderDetail()}
+            {currentRoute === 'addressForm' && renderAddressForm()}
           </main>
 
           {/* Bottom Navigation or Bottom Action */}
@@ -2955,15 +3065,49 @@ export default function App() {
                     {addresses.map((addr) => (
                       <div
                         key={addr.id}
-                        className="p-3.5 rounded-[16px] border border-[#EEEEEE] text-[13px]"
+                        className="p-3.5 rounded-[16px] border border-[#EEEEEE] text-[13px] flex items-start justify-between gap-2"
                       >
-                        <p className="font-bold">
-                          {addr.label} · {addr.name}
-                        </p>
-                        <p className="text-[#737373] mt-0.5">{addr.street}</p>
-                        <p className="text-[#737373]">{addr.city}</p>
+                        <div className="min-w-0">
+                          <p className="font-bold">
+                            {addr.label} · {addr.name}
+                          </p>
+                          <p className="text-[#737373] mt-0.5">{addr.street}</p>
+                          <p className="text-[#737373]">{addr.city}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNewAddress({
+                              label: addr.label,
+                              name: addr.name,
+                              phone: addr.phone || '+60 12-345 6789',
+                              street: addr.street,
+                              city: addr.city,
+                            });
+                            setProfileModal(null);
+                            navigate('addressForm', { addressId: addr.id });
+                          }}
+                          className="shrink-0 text-[12px] font-semibold text-[#0071E3]"
+                        >
+                          Edit
+                        </button>
                       </div>
                     ))}
+                    <PrimaryButton
+                      onClick={() => {
+                        setNewAddress({
+                          label: 'Home',
+                          name: profile.name,
+                          phone: '+60 12-345 6789',
+                          street: '',
+                          city: '',
+                        });
+                        setProfileModal(null);
+                        navigate('addressForm');
+                      }}
+                    >
+                      + Add New Address
+                    </PrimaryButton>
                   </div>
                 )}
               </div>
