@@ -330,6 +330,171 @@ const INITIAL_ADDRESSES = [
   },
 ];
 
+// Normalizes merchant-feed / API JSON rows (grouped by item_group_id) into TRX product records
+const SAMPLE_API_RESPONSE = {
+  success: true,
+  data: [
+    {
+      title: 'Apple iPad mini (A20 Pro) – 2026',
+      description:
+        'Apple iPad mini (A20 Pro) generasi 2026 dengan chip A20 Pro. Tersedia dalam pilihan warna resmi Midnight dan Starlight.',
+      brand: 'Apple',
+      item_group_id: 'appleipadminia20pro',
+      availability: 'in stock',
+      condition: 'new',
+      link: 'https://appletheexchangetrx.vercel.app/appleipadminia20pro',
+      google_product_category: 'Electronics > Computers > Tablet Computers',
+      product_type: 'Apple iPad',
+      rich_text_description:
+        '<p><strong>Apple iPad mini (A20 Pro) – 2026</strong>.</p><p><strong>Chip:</strong> A20 Pro</p><p><strong>Warna resmi:</strong> Midnight, Starlight</p><p><strong>Storage / Connectivity:</strong> 128GB Wi-Fi</p>',
+      custom_label_0: 'flash_sale',
+      id: 'appleipadminia20promidnight128gbwifi',
+      size: '128GB Wi-Fi',
+      color: 'Blue Haze',
+      price: 2999,
+      sale_price: null,
+      image_link: 'https://www.hellostore.id/cdn/shop/files/iPhoneAir_1.png?v=1759902080',
+      additional_image_link: null,
+      quantity_to_sell_on_facebook: 0,
+    },
+    {
+      title: 'Apple iPad mini (A20 Pro) – 2026',
+      description:
+        'Apple iPad mini (A20 Pro) generasi 2026 dengan chip A20 Pro. Tersedia dalam pilihan warna resmi Midnight dan Starlight.',
+      brand: 'Apple',
+      item_group_id: 'appleipadminia20pro',
+      availability: 'in stock',
+      condition: 'new',
+      link: 'https://appletheexchangetrx.vercel.app/appleipadminia20pro',
+      google_product_category: 'Electronics > Computers > Tablet Computers',
+      product_type: 'Apple iPad',
+      rich_text_description:
+        '<p><strong>Apple iPad mini (A20 Pro) – 2026</strong>.</p><p><strong>Chip:</strong> A20 Pro</p><p><strong>Warna resmi:</strong> Midnight, Starlight</p><p><strong>Storage / Connectivity:</strong> 128GB Wi-Fi</p>',
+      custom_label_0: 'flash_sale',
+      id: 'appleipadminia20prostarlight128gbwifi',
+      size: '128GB Wi-Fi',
+      color: 'Metallic Pale',
+      price: 2999,
+      sale_price: null,
+      image_link: 'https://www.hellostore.id/cdn/shop/files/iPhoneAir_1.png?v=1759902080',
+      additional_image_link: null,
+      quantity_to_sell_on_facebook: 0,
+    },
+    {
+      title: 'Apple iPad mini (A20 Pro) – 2026',
+      description:
+        'Apple iPad mini (A20 Pro) generasi 2026 dengan chip A20 Pro. Tersedia dalam pilihan warna resmi Midnight dan Starlight.',
+      brand: 'Apple',
+      item_group_id: 'appleipadminia20pro',
+      availability: 'in stock',
+      condition: 'new',
+      link: 'https://appletheexchangetrx.vercel.app/appleipadminia20pro',
+      google_product_category: 'Electronics > Computers > Tablet Computers',
+      product_type: 'Apple iPad',
+      rich_text_description:
+        '<p><strong>Apple iPad mini (A20 Pro) – 2026</strong>.</p><p><strong>Chip:</strong> A20 Pro</p><p><strong>Warna resmi:</strong> Midnight, Starlight</p><p><strong>Storage / Connectivity:</strong> 128GB Wi-Fi</p>',
+      custom_label_0: 'flash_sale',
+      id: 'appleipadminia20probluehaze256gbwifi',
+      size: '256GB Wi-Fi',
+      color: 'Blue Haze',
+      price: 3499,
+      sale_price: null,
+      image_link: 'https://www.hellostore.id/cdn/shop/files/iPhoneAir_1.png?v=1759902080',
+      additional_image_link: null,
+      quantity_to_sell_on_facebook: 0,
+    },
+  ],
+};
+
+const COLOR_SWATCH_MAP = {
+  'blue haze': '#6B8CAE',
+  'metallic pale': '#D8D9DD',
+  midnight: '#1D1D1F',
+  starlight: '#F2EDE4',
+};
+
+const stripHtml = (html) => (html ? String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '');
+
+const normalizeApiProducts = (rows = []) => {
+  const groups = new Map();
+  for (const row of rows) {
+    const groupId = row.item_group_id || row.id;
+    if (!groups.has(groupId)) {
+      groups.set(groupId, []);
+    }
+    groups.get(groupId).push(row);
+  }
+
+  return Array.from(groups.entries()).map(([groupId, variants], idx) => {
+    const first = variants[0];
+    const prices = variants.map((v) => Number(v.sale_price ?? v.price ?? 0)).filter((n) => n > 0);
+    const originals = variants.map((v) => Number(v.price ?? 0)).filter((n) => n > 0);
+    const minPrice = prices.length ? Math.min(...prices) : 0;
+    const maxOriginal = originals.length ? Math.max(...originals) : minPrice;
+
+    const images = Array.from(
+      new Set(
+        variants
+          .flatMap((v) => [v.image_link, v.additional_image_link])
+          .filter(Boolean)
+      )
+    );
+
+    const colors = Array.from(
+      new Map(
+        variants
+          .filter((v) => v.color)
+          .map((v) => {
+            const key = String(v.color).toLowerCase();
+            return [key, { name: v.color, hex: COLOR_SWATCH_MAP[key] || '#86868B' }];
+          })
+      ).values()
+    );
+
+    const sizes = Array.from(new Set(variants.map((v) => v.size).filter(Boolean)));
+    const category =
+      first.product_type?.toLowerCase().includes('ipad') ||
+      first.google_product_category?.toLowerCase().includes('electronics')
+        ? 'Electronics'
+        : first.product_type || 'Lifestyle';
+
+    const cleanSpecs = stripHtml(first.rich_text_description);
+
+    return {
+      id: groupId || first.id,
+      name: first.title,
+      brand: first.brand || 'TRX',
+      category,
+      price: minPrice,
+      originalPrice: maxOriginal > minPrice ? maxOriginal : minPrice,
+      rating: 4.9,
+      reviewCount: 128 + idx * 17,
+      likes: 640 + idx * 110,
+      isFlashSale: variants.some((v) => v.custom_label_0 === 'flash_sale'),
+      stockClaimed: 72,
+      isBestSeller: true,
+      isNew: first.condition === 'new',
+      availability: first.availability || 'in stock',
+      link: first.link || '',
+      description: first.description || cleanSpecs,
+      images: images.length ? images : [PRODUCTS[0].images[0]],
+      colors: colors.length ? colors : [{ name: 'Standard', hex: '#1D1D1F' }],
+      sizes: sizes.length ? sizes : ['One Size'],
+      specs: [
+        `Condition: ${first.condition || 'new'}`,
+        `Availability: ${first.availability || 'in stock'}`,
+        cleanSpecs || `Category: ${first.product_type || category}`,
+      ],
+      variants,
+    };
+  });
+};
+
+const CATALOG_PRODUCTS = [
+  ...normalizeApiProducts(SAMPLE_API_RESPONSE.success ? SAMPLE_API_RESPONSE.data : []),
+  ...PRODUCTS,
+];
+
 const INITIAL_ORDER = {
   id: 'TRX-8042',
   date: 'Dec 18, 2026',
@@ -607,7 +772,7 @@ function ProductCard({ product, isWishlisted, onToggleWishlist, onOpen, showStoc
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') onOpen(product.id);
         }}
-        className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden bg-[#F5F5F7] border border-[#D2D2D7]/60 cursor-pointer"
+        className="relative aspect-square w-full rounded-[18px] overflow-hidden bg-[#F5F5F7] border border-[#D2D2D7]/60 cursor-pointer"
       >
         <img
           src={product.images[0]}
@@ -848,6 +1013,16 @@ export default function App() {
   const [selectedSize, setSelectedSize] = useState('');
   const [detailQty, setDetailQty] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [reviewsByProduct, setReviewsByProduct] = useState({
+    'appleipadminia20pro': [
+      { id: 'r-1', author: 'Daniel Lim', rating: 5, comment: 'Crisp display and fast A20 Pro performance.', date: '2d ago' },
+      { id: 'r-2', author: 'Aina Razak', rating: 5, comment: 'Compact size fits easily in my sling bag.', date: '1w ago' },
+    ],
+  });
+  const [reviewAuthor, setReviewAuthor] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
 
   // Cart & Checkout State
   const [couponInput, setCouponInput] = useState('');
@@ -947,12 +1122,13 @@ export default function App() {
       setNavStack((prev) => [...prev, { route, params }]);
     }
     if (route === 'product' && params.productId) {
-      const prod = PRODUCTS.find((p) => p.id === params.productId);
+      const prod = CATALOG_PRODUCTS.find((p) => p.id === params.productId);
       if (prod) {
         setSelectedColor(prod.colors[0]?.name || '');
         setSelectedSize(prod.sizes[0] || '');
         setDetailQty(1);
         setActiveImageIdx(0);
+        setShowFullDescription(false);
       }
     }
     requestAnimationFrame(() => {
@@ -1024,7 +1200,7 @@ export default function App() {
 
   // Filtered products
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...CATALOG_PRODUCTS];
     if (selectedCategory !== 'All') {
       list = list.filter((p) => p.category === selectedCategory);
     }
@@ -1127,9 +1303,9 @@ export default function App() {
   // ==========================================================================
   const renderHome = () => {
     const activeHero = HERO_SLIDES[heroIdx] || HERO_SLIDES[0];
-    const flashProducts = PRODUCTS.filter((p) => p.isFlashSale);
-    const newArrivals = PRODUCTS.filter((p) => p.isNew);
-    const recommended = PRODUCTS.filter((p) => !p.isBestSeller).slice(0, 4);
+    const flashProducts = CATALOG_PRODUCTS.filter((p) => p.isFlashSale);
+    const newArrivals = CATALOG_PRODUCTS.filter((p) => p.isNew);
+    const recommended = CATALOG_PRODUCTS.filter((p) => !p.isBestSeller).slice(0, 4);
 
     return (
       <div className="px-4 py-4 space-y-6 animate-page pb-8">
@@ -1200,17 +1376,17 @@ export default function App() {
         )}
 
         {/* Hero Banner Slider */}
-        <div className="relative h-[204px] rounded-[22px] overflow-hidden bg-[#1D1D1F] border border-[#D2D2D7]/60">
+        <div className="relative rounded-[22px] overflow-hidden bg-[#1D1D1F] text-white aspect-[16/10] border border-[#D2D2D7]/40">
           <img
             src={activeHero.image}
             alt={activeHero.title}
-            className="w-full h-full object-cover opacity-70 transition-all duration-500"
+            className="w-full h-full object-cover opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-5 flex flex-col justify-end text-white">
-            <span className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[#0071E3] text-white text-[10px] font-extrabold tracking-wide mb-2">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-4 flex flex-col justify-end">
+            <span className="text-[10.5px] font-extrabold tracking-wider uppercase text-[#2997FF]">
               {activeHero.tag}
             </span>
-            <h2 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
+            <h2 className="text-[20px] font-extrabold tracking-[-0.02em] leading-tight mt-0.5">
               {activeHero.title}
             </h2>
             <p className="text-[12.5px] text-white/80 mt-0.5">{activeHero.subtitle}</p>
@@ -1221,11 +1397,11 @@ export default function App() {
                   setSelectedCategory(activeHero.category);
                   navigate('shop');
                 }}
-                className="px-4 py-2 rounded-full bg-white text-[#1D1D1F] text-[12px] font-bold active:scale-95 transition-transform"
+                className="px-3.5 py-2 rounded-full bg-white text-[#1D1D1F] text-[12px] font-bold active:scale-95 transition-transform"
               >
                 {activeHero.cta}
               </button>
-              <div className="flex gap-1.5">
+              <div className="flex items-center gap-1.5">
                 {HERO_SLIDES.map((s, idx) => (
                   <button
                     key={s.tag}
@@ -1233,7 +1409,7 @@ export default function App() {
                     aria-label={`Slide ${idx + 1}`}
                     onClick={() => setHeroIdx(idx)}
                     className={`h-1.5 rounded-full transition-all ${
-                      idx === heroIdx ? 'w-5 bg-[#0071E3]' : 'w-1.5 bg-white/50'
+                      idx === heroIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/45'
                     }`}
                   />
                 ))}
@@ -1312,7 +1488,7 @@ export default function App() {
             onAction={() => navigate('shop')}
           />
           <div className="grid grid-cols-2 gap-3">
-            {PRODUCTS.filter((p) => p.isBestSeller)
+            {CATALOG_PRODUCTS.filter((p) => p.isBestSeller)
               .slice(0, 4)
               .map((prod) => (
                 <ProductCard
@@ -1624,16 +1800,94 @@ export default function App() {
   );
 
   const activeProduct = useMemo(
-    () => PRODUCTS.find((p) => p.id === currentNav.params?.productId) || PRODUCTS[0],
+    () => CATALOG_PRODUCTS.find((p) => p.id === currentNav.params?.productId) || CATALOG_PRODUCTS[0],
     [currentNav.params]
   );
 
+  const resolvedVariantPrice = useMemo(() => {
+    const product = activeProduct;
+    const colorName = (selectedColor || product.colors[0]?.name || '').toLowerCase();
+    const sizeName = selectedSize || product.sizes[0] || '';
+    const variants = product.variants || [];
+    const exact = variants.find(
+      (v) =>
+        (!v.color || String(v.color).toLowerCase() === colorName) &&
+        (!v.size || v.size === sizeName)
+    );
+    const match = exact || variants.find((v) => v.size === sizeName);
+    if (match) {
+      return Number(match.sale_price ?? match.price ?? product.price);
+    }
+    return product.price;
+  }, [activeProduct, selectedColor, selectedSize]);
+
   const renderProductDetail = () => {
     const product = activeProduct;
+    const effectivePrice = resolvedVariantPrice;
     const discountPct =
-      product.originalPrice > product.price
-        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+      product.originalPrice > effectivePrice
+        ? Math.round(((product.originalPrice - effectivePrice) / product.originalPrice) * 100)
         : 0;
+
+    // Derive structured key features from rich_text_description / specs / catalog fields
+    const rawRich = product.variants?.[0]?.rich_text_description || '';
+    const parsedRichItems = rawRich
+      ? rawRich
+          .replace(/<\/p>/gi, '\n')
+          .replace(/<[^>]+>/g, '')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : [];
+
+    const featureItems = Array.from(
+      new Set([
+        ...parsedRichItems,
+        ...(product.specs || []),
+        `Category: ${product.category}`,
+        `Condition: ${product.variants?.[0]?.condition || 'New'}`,
+      ])
+    ).slice(0, 6);
+
+    const productReviews = reviewsByProduct[product.id] || [
+      {
+        id: 'r-default',
+        author: 'Sarah Tan',
+        rating: 5,
+        comment: 'Build quality feels solid and delivery was prompt.',
+        date: '3d ago',
+      },
+    ];
+    const relatedProducts = CATALOG_PRODUCTS.filter(
+      (p) => p.id !== product.id && p.category === product.category
+    ).slice(0, 4);
+    const fallbackRelated =
+      relatedProducts.length > 0
+        ? relatedProducts
+        : CATALOG_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+
+    const handleSubmitReview = (e) => {
+      e.preventDefault();
+      if (!reviewComment.trim()) {
+        showToast('Please write a review comment', 'danger');
+        return;
+      }
+      const nextReview = {
+        id: `r-${Date.now()}`,
+        author: reviewAuthor.trim() || profile.name,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        date: 'Just now',
+      };
+      setReviewsByProduct((prev) => ({
+        ...prev,
+        [product.id]: [nextReview, ...(prev[product.id] || productReviews)],
+      }));
+      setReviewAuthor('');
+      setReviewComment('');
+      setReviewRating(5);
+      showToast('Review submitted');
+    };
 
     return (
       <div className="animate-page pb-6">
@@ -1674,25 +1928,28 @@ export default function App() {
 
         <div className="px-4 py-5 space-y-5">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold uppercase tracking-wider text-[#737373]">
                 {product.brand} · {product.category}
               </span>
-              {discountPct > 0 && <Badge variant="accent">Save {discountPct}%</Badge>}
+              <div className="flex items-center gap-1.5">
+                <Badge>{product.availability || 'in stock'}</Badge>
+                {discountPct > 0 && <Badge variant="accent">Save {discountPct}%</Badge>}
+              </div>
             </div>
             <h1 className="text-[21px] font-bold tracking-[-0.02em] mt-1">{product.name}</h1>
             <div className="flex items-center gap-3 mt-2">
               <span className="text-[20px] font-extrabold tabular-nums">
-                {formatPrice(product.price)}
+                {formatPrice(effectivePrice)}
               </span>
-              {product.originalPrice > product.price && (
+              {product.originalPrice > effectivePrice && (
                 <span className="text-[14px] text-[#A3A3A3] line-through tabular-nums">
                   {formatPrice(product.originalPrice)}
                 </span>
               )}
               <span className="ml-auto inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#737373]">
                 <Star className="w-3.5 h-3.5 fill-[#171717] text-[#171717]" />
-                {product.rating} ({product.reviewCount})
+                {product.rating} ({product.reviewCount + productReviews.length})
               </span>
             </div>
           </div>
@@ -1704,7 +1961,7 @@ export default function App() {
             <p className="text-[12.5px] font-bold">
               Color: <span className="font-medium text-[#737373]">{selectedColor || product.colors[0]?.name}</span>
             </p>
-            <div className="flex gap-2.5">
+            <div className="flex gap-2.5 flex-wrap">
               {product.colors.map((c) => {
                 const active = (selectedColor || product.colors[0]?.name) === c.name;
                 return (
@@ -1713,7 +1970,7 @@ export default function App() {
                     type="button"
                     onClick={() => setSelectedColor(c.name)}
                     className={`px-3 py-2 rounded-[12px] border flex items-center gap-2 text-[12.5px] font-semibold ${
-                      active ? 'border-[#171717] bg-[#F8F8F7]' : 'border-[#EEEEEE] bg-white'
+                      active ? 'border-[#0071E3] bg-[#0071E3]/8 text-[#0071E3]' : 'border-[#EEEEEE] bg-white'
                     }`}
                   >
                     <span
@@ -1729,7 +1986,7 @@ export default function App() {
 
           {/* Size Selector */}
           <div className="space-y-2">
-            <p className="text-[12.5px] font-bold">Size</p>
+            <p className="text-[12.5px] font-bold">Size / Edition</p>
             <div className="flex flex-wrap gap-2">
               {product.sizes.map((s) => {
                 const active = (selectedSize || product.sizes[0]) === s;
@@ -1751,6 +2008,46 @@ export default function App() {
             </div>
           </div>
 
+          {/* Complete Description & Key Features (below color & size selectors) */}
+          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[13.5px] font-bold text-[#1D1D1F]">Product Overview & Features</p>
+              {product.description && product.description.length > 130 && (
+                <button
+                  type="button"
+                  onClick={() => setShowFullDescription((prev) => !prev)}
+                  className="text-[12px] font-semibold text-[#0071E3]"
+                >
+                  {showFullDescription ? 'Show less' : 'Read more'}
+                </button>
+              )}
+            </div>
+
+            <p
+              className={`text-[13px] leading-relaxed text-[#525252] ${
+                showFullDescription ? '' : 'line-clamp-3'
+              }`}
+            >
+              {product.description}
+            </p>
+
+            <div className="pt-2 border-t border-[#F5F5F7] space-y-2">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-[#6E6E73]">
+                Key Features
+              </p>
+              <ul className="space-y-2">
+                {featureItems.map((item, idx) => (
+                  <li key={`${item}-${idx}`} className="flex items-start gap-2.5 text-[12.5px] text-[#1D1D1F]">
+                    <span className="w-5 h-5 rounded-full bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3 h-3 stroke-[2.8]" />
+                    </span>
+                    <span className="leading-snug">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
           {/* Quantity */}
           <div className="flex items-center justify-between pt-1">
             <span className="text-[13px] font-bold">Quantity</span>
@@ -1761,8 +2058,8 @@ export default function App() {
           <div className="bg-[#F8F8F7] rounded-[18px] p-4 space-y-2">
             <p className="text-[12.5px] font-bold">Specifications</p>
             {product.specs.map((spec) => (
-              <div key={spec} className="flex items-center gap-2 text-[12.5px] text-[#525252]">
-                <Check className="w-3.5 h-3.5 text-[#171717]" />
+              <div key={spec} className="flex items-start gap-2 text-[12.5px] text-[#525252]">
+                <Check className="w-3.5 h-3.5 text-[#171717] shrink-0 mt-0.5" />
                 <span>{spec}</span>
               </div>
             ))}
@@ -1781,6 +2078,101 @@ export default function App() {
               <span className="text-[11.5px] font-medium text-[#525252]">
                 2-year TRX warranty
               </span>
+            </div>
+          </div>
+
+          {/* Customer Reviews */}
+          <div className="bg-white rounded-[18px] border border-[#EEEEEE] p-4 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[14px] font-bold">Customer Reviews</p>
+              <span className="text-[12px] font-semibold text-[#6E6E73]">
+                {productReviews.length} reviews
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {productReviews.map((rev) => (
+                <div key={rev.id} className="p-3 rounded-[14px] bg-[#F8F8F7] space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12.5px] font-bold text-[#1D1D1F]">{rev.author}</span>
+                    <span className="text-[11px] text-[#86868B]">{rev.date}</span>
+                  </div>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className={`w-3 h-3 ${
+                          idx < rev.rating
+                            ? 'fill-[#1D1D1F] text-[#1D1D1F]'
+                            : 'text-[#D2D2D7]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[12.5px] text-[#525252]">{rev.comment}</p>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmitReview} className="pt-2 border-t border-[#EEEEEE] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-bold">Write a review</span>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      aria-label={`Rate ${star} stars`}
+                      className="p-0.5"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          star <= reviewRating
+                            ? 'fill-[#0071E3] text-[#0071E3]'
+                            : 'text-[#D2D2D7]'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                type="text"
+                value={reviewAuthor}
+                onChange={(e) => setReviewAuthor(e.target.value)}
+                placeholder={`Your name (${profile.name})`}
+                className="w-full h-10 px-3 rounded-[12px] bg-[#F8F8F7] border border-[#EEEEEE] text-[13px] focus:outline-none focus:border-[#0071E3]"
+              />
+              <textarea
+                rows={2}
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="Share your experience with this product..."
+                className="w-full p-3 rounded-[12px] bg-[#F8F8F7] border border-[#EEEEEE] text-[13px] focus:outline-none focus:border-[#0071E3] resize-none"
+              />
+              <button
+                type="submit"
+                className="w-full h-10 rounded-[12px] bg-[#1D1D1F] text-white text-[13px] font-semibold active:scale-[0.99]"
+              >
+                Post Review
+              </button>
+            </form>
+          </div>
+
+          {/* Related Products */}
+          <div className="space-y-3">
+            <SectionHeader title="Related Products" />
+            <div className="grid grid-cols-2 gap-3">
+              {fallbackRelated.map((rel) => (
+                <ProductCard
+                  key={rel.id}
+                  product={rel}
+                  isWishlisted={wishlist.includes(rel.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onOpen={(id) => navigate('product', { productId: id })}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -2220,20 +2612,39 @@ export default function App() {
   // BottomAction per standalone page
   const renderBottomAction = () => {
     if (currentRoute === 'product') {
+      const chosenColor = selectedColor || activeProduct.colors[0]?.name || 'Default';
+      const chosenSize = selectedSize || activeProduct.sizes[0] || 'One Size';
       return (
         <BottomAction>
-          <div className="flex items-center gap-3">
-            <div className="shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="shrink-0 pr-1">
               <p className="text-[10.5px] text-[#737373] font-medium">Price</p>
-              <p className="text-[16px] font-extrabold tabular-nums">
-                {formatPrice(activeProduct.price * detailQty)}
+              <p className="text-[15px] font-extrabold tabular-nums">
+                {formatPrice(resolvedVariantPrice * detailQty)}
               </p>
             </div>
-            <PrimaryButton
+            <button
+              type="button"
               onClick={() => openVariantSheet(activeProduct)}
+              className="flex-1 min-h-[52px] rounded-[16px] bg-[#0071E3] text-white font-semibold text-[14.5px] flex items-center justify-center active:bg-[#0077ED] active:scale-[0.985] transition-all"
             >
               Add to Cart
-            </PrimaryButton>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                addToCart(
+                  { ...activeProduct, price: resolvedVariantPrice },
+                  chosenColor,
+                  chosenSize,
+                  detailQty
+                );
+                navigate('checkout');
+              }}
+              className="flex-1 min-h-[52px] rounded-[16px] border border-[#1D1D1F] bg-white text-[#1D1D1F] font-semibold text-[14.5px] flex items-center justify-center active:scale-[0.985] transition-all"
+            >
+              Buy Now
+            </button>
           </div>
         </BottomAction>
       );
@@ -2268,7 +2679,7 @@ export default function App() {
           <PrimaryButton
             onClick={() => {
               const first = activeOrder.items[0];
-              const prod = PRODUCTS.find((p) => p.id === first?.productId) || PRODUCTS[0];
+              const prod = CATALOG_PRODUCTS.find((p) => p.id === first?.productId) || CATALOG_PRODUCTS[0];
               addToCart(prod, first?.color, first?.size, first?.qty || 1);
               navigate('cart');
             }}
@@ -2506,7 +2917,7 @@ export default function App() {
                       </p>
                     ) : (
                       wishlist.map((id) => {
-                        const p = PRODUCTS.find((item) => item.id === id);
+                        const p = CATALOG_PRODUCTS.find((item) => item.id === id);
                         if (!p) return null;
                         return (
                           <div
