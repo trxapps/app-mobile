@@ -1,0 +1,360 @@
+{
+  "app": {
+    "id": "trx-online-store",
+    "name": "TRX Online Store",
+    "version": "1.0.0",
+    "description": "Mobile-first ecommerce storefront configuration derived from App.jsx.",
+    "status": "prototype",
+    "source": {
+      "repository": "https://github.com/trxapps/app-mobile",
+      "branch": "main",
+      "file": "App.jsx"
+    }
+  },
+  "platform": {
+    "type": "responsive-web-app",
+    "primaryTarget": "mobile",
+    "framework": "React",
+    "language": "JavaScript",
+    "icons": "lucide-react",
+    "styling": "Tailwind CSS"
+  },
+  "branding": {
+    "logo": "https://axednjikcambzbkxyqpp.supabase.co/storage/v1/object/public/images/logo.png",
+    "font": "Plus Jakarta Sans",
+    "currency": "MYR",
+    "currencyDisplay": "RM",
+    "locale": "en-MY"
+  },
+  "designSystem": {
+    "direction": "minimal, modern, Apple-inspired",
+    "colors": {
+      "primary": "#1D1D1F",
+      "secondary": "#6E6E73",
+      "background": "#F5F5F7",
+      "surface": "#FFFFFF",
+      "border": "#D2D2D7",
+      "accent": "#0071E3",
+      "success": "#34C759",
+      "danger": "#FF3B30",
+      "muted": "#86868B"
+    },
+    "layout": {
+      "container": "AppLayout",
+      "direction": "column",
+      "width": "100%",
+      "maxWidth": "500px",
+      "height": "100dvh",
+      "position": "relative",
+      "overflow": "hidden",
+      "mainContent": {
+        "component": "MainContent",
+        "flex": "1",
+        "minHeight": 0,
+        "scrollable": true,
+        "overflowY": "auto",
+        "overflowX": "hidden"
+      }
+    },
+    "header": {
+      "main": [
+        "logo",
+        "notifications",
+        "cart"
+      ],
+      "standalone": [
+        "back",
+        "logo",
+        "cart"
+      ],
+      "height": "62px"
+    },
+    "navigation": {
+      "type": "bottom",
+      "position": "in-flow",
+      "items": [
+        {
+          "id": "home",
+          "label": "Home",
+          "icon": "Home"
+        },
+        {
+          "id": "shop",
+          "label": "Shop",
+          "icon": "ShoppingBag"
+        },
+        {
+          "id": "profile",
+          "label": "Profile",
+          "icon": "User"
+        }
+      ]
+    },
+    "bottomAction": {
+      "enabled": true,
+      "position": "in-flow",
+      "usedOn": [
+        "product",
+        "cart",
+        "checkout",
+        "orderDetail",
+        "addressForm"
+      ]
+    },
+    "zoom": {
+      "policy": "prevent",
+      "guards": [
+        "multi-touch pinch",
+        "Ctrl/Meta + wheel",
+        "gesturestart"
+      ],
+      "note": "Browser and OS accessibility behavior may vary."
+    }
+  },
+  "navigation": {
+    "type": "in-app-navigation-stack",
+    "initialRoute": "home",
+    "usesUrlRouter": false,
+    "routes": [
+      {
+        "id": "home",
+        "path": "/",
+        "standalone": false
+      },
+      {
+        "id": "shop",
+        "path": "/shop",
+        "standalone": false
+      },
+      {
+        "id": "profile",
+        "path": "/profile",
+        "standalone": false
+      },
+      {
+        "id": "notifications",
+        "path": "/notifications",
+        "standalone": false
+      },
+      {
+        "id": "product",
+        "path": "/product/:productId",
+        "standalone": true,
+        "params": [
+          "productId"
+        ]
+      },
+      {
+        "id": "cart",
+        "path": "/cart",
+        "standalone": true
+      },
+      {
+        "id": "checkout",
+        "path": "/checkout",
+        "standalone": true
+      },
+      {
+        "id": "orderDetail",
+        "path": "/orders/:orderId",
+        "standalone": true,
+        "params": [
+          "orderId"
+        ]
+      },
+      {
+        "id": "addressForm",
+        "path": "/addresses/:addressId?",
+        "standalone": true,
+        "params": [
+          "addressId"
+        ]
+      }
+    ]
+  },
+  "features": {
+    "home": {
+      "enabled": true,
+      "sections": [
+        "greeting",
+        "heroCarousel",
+        "flashSale",
+        "newArrivals",
+        "recommendedProducts"
+      ],
+      "heroAutoAdvanceMilliseconds": 4500
+    },
+    "shop": {
+      "enabled": true,
+      "categories": [
+        "All",
+        "Sneakers",
+        "Fashion",
+        "Electronics",
+        "Accessories",
+        "Lifestyle"
+      ],
+      "search": true,
+      "sorting": [
+        "featured",
+        "price-asc",
+        "price-desc",
+        "rating"
+      ]
+    },
+    "productDetail": {
+      "enabled": true,
+      "gallery": true,
+      "colorSelection": true,
+      "sizeSelection": true,
+      "quantitySelection": true,
+      "reviews": true,
+      "addToCart": true,
+      "buyNow": true
+    },
+    "cart": {
+      "enabled": true,
+      "quantityUpdate": true,
+      "itemSelection": true,
+      "removeItem": true
+    },
+    "wishlist": {
+      "enabled": true,
+      "storage": "localStorage",
+      "entryPoint": "profile"
+    },
+    "checkout": {
+      "enabled": true,
+      "shippingAddress": true,
+      "deliveryMethods": [
+        "express",
+        "standard"
+      ],
+      "paymentMethods": [
+        "apple-pay",
+        "fpx",
+        "card"
+      ],
+      "coupon": {
+        "enabled": true,
+        "code": "TRX15",
+        "discountPercent": 15
+      },
+      "orderSubmission": {
+        "mode": "simulated",
+        "delayMilliseconds": 650,
+        "paymentGatewayIntegrated": false,
+        "backendOrderPersistence": false
+      }
+    },
+    "orders": {
+      "enabled": true,
+      "orderDetail": true,
+      "buyAgain": true,
+      "storage": "localStorage"
+    },
+    "notifications": {
+      "enabled": true,
+      "readState": true,
+      "storage": "localStorage"
+    },
+    "profile": {
+      "enabled": true,
+      "editProfile": true,
+      "manageAddresses": true,
+      "storage": "localStorage"
+    }
+  },
+  "catalog": {
+    "source": "in-memory mock data",
+    "apiSamplePresent": true,
+    "supabaseCatalogConnected": false,
+    "groupingField": "item_group_id",
+    "variantFields": [
+      "id",
+      "color",
+      "size",
+      "price",
+      "sale_price",
+      "image_link",
+      "additional_image_link"
+    ],
+    "mockProducts": true
+  },
+  "storage": {
+    "provider": "browser-localStorage",
+    "serialization": "JSON",
+    "safeRead": true,
+    "safeWrite": true,
+    "crossDeviceSync": false,
+    "keys": {
+      "cart": "trx_store_cart_v1",
+      "wishlist": "trx_store_wishlist_v1",
+      "orders": "trx_store_orders_v1",
+      "notifications": "trx_store_notifications_v1",
+      "profile": "trx_store_profile_v1",
+      "addresses": "trx_store_addresses_v1"
+    }
+  },
+  "backend": {
+    "supabase": {
+      "configured": false,
+      "projectUrlPresentInSource": true,
+      "clientIntegrationDetected": false,
+      "tablesConnected": [],
+      "edgeFunctionsConnected": []
+    },
+    "authentication": {
+      "enabled": false,
+      "provider": null
+    },
+    "payments": {
+      "integrated": false,
+      "methodsShownInUi": [
+        "apple-pay",
+        "fpx",
+        "card"
+      ]
+    },
+    "orders": {
+      "persistentBackend": false,
+      "currentImplementation": "local state and localStorage"
+    }
+  },
+  "runtime": {
+    "flashSaleTimer": {
+      "enabled": true,
+      "initialSeconds": 10039,
+      "resetSeconds": 10800,
+      "tickIntervalMilliseconds": 1000
+    },
+    "toast": {
+      "enabled": true,
+      "durationMilliseconds": 2400
+    },
+    "heroCarousel": {
+      "enabled": true,
+      "intervalMilliseconds": 4500
+    }
+  },
+  "qualityAndLimitations": {
+    "productionReady": false,
+    "knownLimitations": [
+      "Catalog uses in-memory mock data; Supabase product fetching is not implemented.",
+      "Checkout creates a simulated order after a timeout.",
+      "No payment gateway authorization or payment verification is implemented.",
+      "Orders are stored in localStorage and are not synchronized across devices.",
+      "Authentication and customer sessions are not implemented.",
+      "Route paths are descriptive mappings; navigation is state-based, not URL-based.",
+      "Product variant price selection should be verified throughout the bottom-sheet and cart flow."
+    ],
+    "recommendedNextSteps": [
+      "Connect catalog to the intended Supabase product source.",
+      "Implement backend-authoritative cart and checkout totals.",
+      "Persist orders through a secured backend or Supabase Edge Function.",
+      "Integrate payment provider callbacks and verify payment before order confirmation.",
+      "Implement customer authentication and authorization.",
+      "Add automated tests for catalog, variants, cart, checkout, and order lifecycle."
+    ]
+  }
+}
