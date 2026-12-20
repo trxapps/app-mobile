@@ -1,0 +1,83 @@
+{
+  "delivery_methods": [
+    {
+      "category": "Standard Courier",
+      "provider": "J&T Express",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Standard Courier",
+      "provider": "Pos Laju",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Standard Courier",
+      "provider": "Ninja Van",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Standard Courier",
+      "provider": "SPX Express",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Standard Courier",
+      "provider": "DHL eCommerce",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Express / Next-Day Delivery",
+      "provider": "Express Delivery",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Same-Day Delivery",
+      "provider": "GrabExpress",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Same-Day Delivery",
+      "provider": "Lalamove",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Same-Day Delivery",
+      "provider": "PandaGo",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "Self-Pickup / Collection Point",
+      "provider": "Self-Pickup",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "International Shipping",
+      "provider": "DHL Express",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "International Shipping",
+      "provider": "FedEx",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    },
+    {
+      "category": "International Shipping",
+      "provider": "UPS",
+      "shipping_fee": 0,
+      "additional_fee": 0
+    }
+  ],
+  "currency": "MYR"
+}
